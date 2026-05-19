@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Hendrix — Rockola</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080705;
+            --surface: #111009;
+            --surface2: #181510;
+            --border: #2a2520;
+            --gold: #D4AF37;
+            --gold-dim: #7a6418;
+            --text: #F0E6D2;
+            --muted: #6b6255;
+            --red: #c0392b;
+            --r: 10px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            display: flex;
+            flex-direction: column;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: .35;
+        }
+
+        .header {
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 26px;
+            letter-spacing: .1em;
+            color: var(--gold);
+        }
+
+        .mesa-badge {
+            font-size: 10px;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 4px 12px;
+        }
+
+        .session-strip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--muted);
+            flex-shrink: 0;
+        }
+
+        .sdot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--gold);
+            animation: pulse 2s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .25
+            }
+        }
+
+        .stimer {
+            margin-left: auto;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .05em;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 14px 0;
+            text-align: center;
+            font-size: 11px;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            cursor: pointer;
+            transition: color .2s;
+            position: relative;
+            background: none;
+            border: none;
+        }
+
+        .tab.active {
+            color: var(--gold);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            right: 20%;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        .tab-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gold);
+            color: #080705;
+            font-size: 9px;
+            font-weight: 500;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .panel {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .panel.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .panel::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+
+        .search-wrap {
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 300;
+            outline: none;
+            transition: border-color .2s;
+            -webkit-appearance: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--gold-dim);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            font-size: 16px;
+            opacity: .4;
+            pointer-events: none;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 12px;
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            display: none;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 12px 20px 0;
+            flex-shrink: 0;
+        }
+
+        .filters::-webkit-scrollbar {
+            height: 0;
+        }
+
+        .chip {
+            padding: 6px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: .05em;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .15s;
+            flex-shrink: 0;
+        }
+
+        .chip:hover {
+            border-color: var(--gold-dim);
+            color: var(--text);
+        }
+
+        .chip.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #080705;
+            font-weight: 500;
+        }
+
+        .results {
+            flex: 1;
+            padding: 12px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .empty-icon {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 12px;
+            opacity: .5;
+        }
+
+        .song-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            transition: border-color .15s;
+        }
+
+        .song-card:hover {
+            border-color: var(--gold-dim);
+        }
+
+        .song-thumb {
+            width: 52px;
+            height: 52px;
+            border-radius: 6px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--surface2);
+        }
+
+        .song-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .song-title {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+
+        .song-artist {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .b-oficial {
+            background: rgba(212, 175, 55, .12);
+            color: var(--gold);
+        }
+
+        .b-live {
+            background: rgba(81, 200, 250, .12);
+            color: #81D4FA;
+        }
+
+        .b-letra {
+            background: rgba(139, 195, 74, .12);
+            color: #8BC34A;
+        }
+
+        .b-cover {
+            background: rgba(255, 152, 0, .12);
+            color: #FFB74D;
+        }
+
+        .b-karaoke {
+            background: rgba(206, 147, 216, .12);
+            color: #CE93D8;
+        }
+
+        .btn-add {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--gold-dim);
+            background: transparent;
+            color: var(--gold);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .15s;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background: var(--gold);
+            color: #080705;
+        }
+
+        .btn-add:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            padding: 40px;
+        }
+
+        .loading-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--gold-dim);
+            animation: blink 1.4s infinite;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .loading-dots span:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        .queue-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            z-index: 5;
+        }
+
+        .queue-title {
+            font-size: 10px;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .queue-count-badge {
+            background: var(--gold);
+            color: #080705;
+            font-size: 10px;
+            font-weight: 500;
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+
+        .queue-list {
+            flex: 1;
+            padding: 8px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .q-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .q-item:last-child {
+            border-bottom: none;
+        }
+
+        .q-item.now-playing {
+            padding: 14px 12px;
+            margin: 0 -12px;
+            background: rgba(212, 175, 55, .05);
+            border-radius: 8px;
+            border-bottom: none;
+        }
+
+        .q-item.ambient-playing {
+            padding: 14px 12px;
+            margin: 0 -12px 16px;
+            background: rgba(212, 175, 55, 0.15);
+            border-radius: 8px;
+            border-left: 3px solid var(--gold);
+            border-bottom: none;
+        }
+
+        .q-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            color: var(--gold-dim);
+            width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .q-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: var(--surface2);
+            flex-shrink: 0;
+        }
+
+        .q-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .q-title {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+
+        .q-artist {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .now-label {
+            font-size: 9px;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 2px;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--gold);
+            color: #080705;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+            z-index: 1000;
+            transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #expired-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 7, 5, .95);
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 16px;
+            padding: 40px;
+        }
+
+        #expired-overlay .icon {
+            font-size: 52px;
+        }
+
+        #expired-overlay .title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            letter-spacing: .08em;
+            color: var(--text);
+        }
+
+        #expired-overlay .body {
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 260px;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="logo">Hendrix - Selector de Música</div>
+        <div class="mesa-badge" id="mesa-badge">Mesa —</div>
+    </div>
+
+    <div class="session-strip">
+        <div class="sdot"></div>
+        <span>Sesión activa</span>
+        <span class="stimer" id="stimer">10:00</span>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" id="tab-search" onclick="switchTab('search')">Buscar</button>
+        <button class="tab" id="tab-queue" onclick="switchTab('queue')">
+            En cola <span class="tab-badge" id="tab-badge">0</span>
+        </button>
+    </div>
+
+    <div class="panel active" id="panel-search">
+        <div class="search-wrap">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="search-input" placeholder="Artista, canción, banda…"
+                    autocomplete="off" autocorrect="off">
+                <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+            </div>
+        </div>
+        <div class="filters" id="filters">
+            <button class="chip active" data-f="all">Todo</button>
+            <button class="chip" data-f="oficial">Estudio</button>
+            <button class="chip" data-f="live">En vivo</button>
+            <button class="chip" data-f="cover">Acústico</button>
+            <button class="chip" data-f="letra">Con letra</button>
+            <button class="chip" data-f="karaoke">Karaoke</button>
+        </div>
+        <div class="results" id="results">
+            <div class="empty-state">
+                <span class="empty-icon">🎸</span>
+                Escribe el nombre de una canción o artista para empezar
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" id="panel-queue">
+        <div class="queue-header">
+            <div class="queue-title">Setlist en espera</div>
+            <span class="queue-count-badge" id="queue-count">0</span>
+        </div>
+        <div class="queue-list" id="queue-list">
+            <div class="empty-state" style="padding: 40px 0;">
+                <span class="empty-icon">🎵</span>
+                La cola está vacía. ¡Pide la primera canción!
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">¡Canción agregada a la cola!</div>
+
+    <div id="expired-overlay">
+        <div class="icon">⏱</div>
+        <div class="title">Sesión expirada</div>
+        <div class="body">Tu sesión terminó por inactividad. Escanea el QR de tu mesa para volver a entrar.</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+        import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBr4mh8aVY-SgdMKWZblKQfAA3Ky3Q2X7g",
+            authDomain: "hendrix-jukebox.firebaseapp.com",
+            databaseURL: "https://hendrix-jukebox-default-rtdb.firebaseio.com",
+            projectId: "hendrix-jukebox"
+        };
+        const db = getDatabase(initializeApp(firebaseConfig));
+        const YOUTUBE_KEY = 'AIzaSyB0QmU7GjvImdb__XEEqrU6zDZDi7qLPhA';
+        const SESSION_SECS = 600;
+        const INACTIVITY_SECS = 600;
+        let MAX_PER_MESA = 3;
+
+        const params = new URLSearchParams(location.search);
+        const mesa = params.get('mesa') || '1';
+        const token = params.get('token');
+        const deviceId = params.get('device') || localStorage.getItem('hx_device');
+
+        document.getElementById('mesa-badge').textContent = `Mesa ${mesa}`;
+
+        // Obtener límite configurado
+        onValue(ref(db, 'config/maxPerMesa'), snap => { if (snap.exists()) MAX_PER_MESA = snap.val(); });
+
+        let sessionEnd = Date.now() + SESSION_SECS * 1000;
+        let activityTO = null;
+        let sessionIV = null;
+
+        function resetActivity() {
+            clearTimeout(activityTO);
+            activityTO = setTimeout(expireSession, INACTIVITY_SECS * 1000);
+        }
+
+        async function expireSession() {
+            await update(ref(db, `mesas/${mesa}`), { occupied: false, deviceId: null, expiresAt: null });
+            clearInterval(sessionIV);
+            document.getElementById('expired-overlay').style.display = 'flex';
+        }
+
+        ['click', 'touchstart', 'keydown', 'scroll'].forEach(e => document.addEventListener(e, resetActivity, { passive: true }));
+        resetActivity();
+
+        const stimerEl = document.getElementById('stimer');
+        sessionIV = setInterval(() => {
+            const left = Math.max(0, Math.round((sessionEnd - Date.now()) / 1000));
+            stimerEl.textContent = `${Math.floor(left / 60).toString().padStart(2, '0')}:${(left % 60).toString().padStart(2, '0')}`;
+            if (left <= 0) { clearInterval(sessionIV); expireSession(); }
+        }, 1000);
+
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            document.getElementById(`panel-${tab}`).classList.add('active');
+        };
+
+        let globalQueue = [];
+        let myQueueCount = 0;
+        let nowPlayingInfo = null;
+
+        onValue(ref(db, `mesas/1/nowPlaying`), snap => {
+            nowPlayingInfo = snap.val();
+            renderQueue();
+        });
+
+        onValue(ref(db, `mesas/1/cola`), snap => {
+            const data = snap.val();
+            globalQueue = data ? Object.entries(data).map(([k, v]) => ({ ...v, id: k })).sort((a, b) => a.agregadoEn - b.agregadoEn) : [];
+            myQueueCount = globalQueue.filter(s => s.deviceId === deviceId).length;
+
+            renderQueue();
+            document.getElementById('queue-count').textContent = globalQueue.length;
+            document.getElementById('tab-badge').textContent = globalQueue.length;
+            renderResults();
+        });
+
+        function renderQueue() {
+            const list = document.getElementById('queue-list');
+            let html = '';
+
+            if (nowPlayingInfo && nowPlayingInfo.isAmbient) {
+                html += `
+                <div class="q-item ambient-playing">
+                    <img class="q-thumb" src="https://img.youtube.com/vi/${nowPlayingInfo.videoId}/default.jpg">
+                    <div class="q-info">
+                        <div class="now-label" style="color: var(--gold);">📻 AMBIENTE DEL BAR</div>
+                        <div class="q-title">${escHtml(nowPlayingInfo.title)}</div>
+                        <div class="q-artist">${escHtml(nowPlayingInfo.artist)}</div>
+                    </div>
+                </div>`;
+            }
+
+            if (!globalQueue.length) {
+                if (!nowPlayingInfo || !nowPlayingInfo.isAmbient) {
+                    list.innerHTML = `<div class="empty-state" style="padding:40px 0"><span class="empty-icon">🎵</span>La cola está vacía.<br>¡Pide la primera canción!</div>`;
+                } else {
+                    list.innerHTML = html + `<div class="empty-state" style="padding:20px 0"><span class="empty-icon">🎸</span>¡Anímate a pedir la siguiente canción!</div>`;
+                }
+                return;
+            }
+
+            html += globalQueue.map((t, i) => {
+                const isPlayingClient = (!nowPlayingInfo || !nowPlayingInfo.isAmbient) && i === 0;
+                const isNext = nowPlayingInfo && nowPlayingInfo.isAmbient && i === 0;
+
+                return `
+                <div class="q-item ${isPlayingClient ? 'now-playing' : ''}">
+                  <div class="q-num">${isPlayingClient ? '♪' : i + 1}</div>
+                  <img class="q-thumb" src="https://img.youtube.com/vi/${t.videoId}/default.jpg" loading="lazy">
+                  <div class="q-info">
+                    ${isPlayingClient ? '<div class="now-label">Sonando ahora</div>' : (isNext ? '<div class="now-label" style="color:var(--muted);">Siguiente en reproducirse</div>' : '')}
+                    <div class="q-title">${escHtml(t.title)}</div>
+                    <div class="q-artist">${escHtml(t.artist)}</div>
+                  </div>
+                </div>`;
+            }).join('');
+
+            list.innerHTML = html;
+        }
+
+        let allResults = [];
+        let currentFilter = 'all';
+        let searchTimer = null;
+
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        const resultsDiv = document.getElementById('results');
+
+        searchInput.addEventListener('input', () => {
+            const q = searchInput.value.trim();
+            searchClear.style.display = q ? 'block' : 'none';
+            clearTimeout(searchTimer);
+            if (q.length < 2) {
+                allResults = [];
+                resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">🎸</span>Escribe el nombre de una canción o artista</div>`;
+                return;
+            }
+            resultsDiv.innerHTML = `<div class="loading-dots"><span></span><span></span><span></span></div>`;
+            searchTimer = setTimeout(() => buscar(q), 650);
+        });
+
+        document.querySelectorAll('.chip').forEach(c =>
+            c.addEventListener('click', () => {
+                document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+                c.classList.add('active');
+                currentFilter = c.dataset.f;
+                renderResults();
+            })
+        );
+
+        window.clearSearch = () => { searchInput.value = ''; searchClear.style.display = 'none'; allResults = []; currentFilter = 'all'; document.querySelectorAll('.chip').forEach(x => x.classList.remove('active')); document.querySelector('.chip[data-f="all"]').classList.add('active'); resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">🎸</span>Escribe el nombre de una canción o artista</div>`; };
+
+        async function buscar(query) {
+            try {
+                const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=25&type=video&videoCategoryId=10&q=${encodeURIComponent(query)}&key=${YOUTUBE_KEY}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.error) { resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">⚠️</span>Error de búsqueda. Intenta de nuevo.</div>`; return; }
+                if (!data.items?.length) { resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">🎵</span>No se encontraron resultados para "<strong>${escHtml(query)}</strong>"</div>`; return; }
+                const seen = new Set(); allResults = [];
+                for (const item of data.items) {
+                    const a = analizar(item.snippet.title, item.snippet.channelTitle);
+                    const key = `${a.artist.toLowerCase()}·${a.title.toLowerCase()}`;
+                    if (!seen.has(key)) { seen.add(key); allResults.push({ videoId: item.id.videoId, thumb: item.snippet.thumbnails.default.url, title: a.title, artist: a.artist, category: a.category, badge: a.badge, }); }
+                }
+                renderResults();
+            } catch (e) { resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">⚠️</span>Sin conexión con la disquera.</div>`; }
+        }
+
+        function analizar(title, channel) {
+            let tl = title.toLowerCase(), category = 'estandar', badge = '';
+            if (tl.includes('karaoke') || tl.includes('instrumental')) { category = 'karaoke'; badge = '<span class="badge b-karaoke">Karaoke</span>'; }
+            else if (tl.includes('cover') || tl.includes('acoustic') || tl.includes('acústico')) { category = 'cover'; badge = '<span class="badge b-cover">Acústico</span>'; }
+            else if (tl.includes('letra') || tl.includes('lyric')) { category = 'letra'; badge = '<span class="badge b-letra">Letra</span>'; }
+            else if (tl.includes('en vivo') || tl.includes('live') || tl.includes('concierto')) { category = 'live'; badge = '<span class="badge b-live">Vivo</span>'; }
+            else if (tl.includes('oficial') || tl.includes('official') || channel.toLowerCase().includes('vevo') || channel.includes('- Topic')) { category = 'oficial'; badge = '<span class="badge b-oficial">Estudio</span>'; }
+            let clean = title.replace(/\[.*?\]/g, '').replace(/\(.*?[Vv]ideo.*?\)/g, '').replace(/\(.*?[Aa]udio.*?\)/g, '').replace(/\(.*?[Oo]ficial.*?\)/g, '').trim();
+            let artist = channel.replace(/\s*-\s*Topic|\s*VEVO/gi, '').trim();
+            if (clean.includes(' - ')) { const parts = clean.split(' - '); artist = parts[0].trim(); clean = parts.slice(1).join(' - ').trim(); }
+            return { title: clean, artist, category, badge };
+        }
+
+        function renderResults() {
+            const filtered = currentFilter === 'all' ? allResults : allResults.filter(r => r.category === currentFilter);
+            if (!filtered.length) { resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">🎵</span>No hay resultados en esta categoría</div>`; return; }
+            const inQueue = new Set(globalQueue.map(s => s.videoId));
+            const limitReached = myQueueCount >= MAX_PER_MESA;
+            resultsDiv.innerHTML = filtered.map(item => {
+                const alreadyIn = inQueue.has(item.videoId);
+                const disabled = alreadyIn || limitReached;
+                const btnLabel = alreadyIn ? 'En cola' : limitReached ? `Límite (${MAX_PER_MESA})` : '+ Agregar';
+                return `
+                <div class="song-card">
+                  <img class="song-thumb" src="${item.thumb}" loading="lazy">
+                  <div class="song-info">
+                    <div class="song-title">${escHtml(item.title)} ${item.badge}</div>
+                    <div class="song-artist">${escHtml(item.artist)}</div>
+                  </div>
+                  <button class="btn-add" onclick="agregar('${item.videoId}','${escAttr(item.title)}','${escAttr(item.artist)}')" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
+                </div>`;
+            }).join('');
+        }
+
+        window.agregar = async (videoId, title, artist) => {
+            if (myQueueCount >= MAX_PER_MESA) { showToast(`Máximo ${MAX_PER_MESA} canciones por mesa`); return; }
+            const ts = Date.now();
+            await set(ref(db, `mesas/1/cola/${ts}`), { videoId, title, artist, deviceId, agregadoEn: ts });
+            showToast('¡Canción agregada a la cola!');
+            renderResults();
+            setTimeout(() => switchTab('queue'), 800);
+        };
+
+        function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800); }
+        function escHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function escAttr(s) { return (s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+    </script>
+</body>
+
+</html>

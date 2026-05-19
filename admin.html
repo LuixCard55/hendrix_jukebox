@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hendrix — Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080705;
+            --surface: #0f0d0b;
+            --surface2: #161310;
+            --border: #242019;
+            --gold: #D4AF37;
+            --gold-dim: #7a6418;
+            --red: #c0392b;
+            --green: #27ae60;
+            --text: #F0E6D2;
+            --muted: #6b6255;
+            --r: 10px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            padding: 32px 24px 80px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: .35;
+        }
+
+        * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 40px;
+            letter-spacing: .1em;
+            color: var(--gold);
+        }
+
+        .page-sub {
+            font-size: 11px;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-left: 14px;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--green);
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .25
+            }
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 10px;
+            letter-spacing: .3em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .mesas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .mesa-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            transition: border-color .2s;
+        }
+
+        .mesa-card.occupied {
+            border-color: var(--gold-dim);
+        }
+
+        .mesa-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .mesa-num {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 36px;
+            letter-spacing: .05em;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .mesa-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .mesa-status.free {
+            background: rgba(255, 255, 255, .03);
+            color: var(--muted);
+        }
+
+        .mesa-status.busy {
+            background: rgba(212, 175, 55, .08);
+            color: var(--gold);
+        }
+
+        .sdot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+        }
+
+        .sdot.free {
+            background: var(--muted);
+        }
+
+        .sdot.busy {
+            background: var(--gold);
+            animation: pulse 2s infinite;
+        }
+
+        .qr-wrap {
+            background: #fff;
+            border-radius: 6px;
+            padding: 6px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            margin: 12px 0 8px;
+            width: 132px;
+            height: 132px;
+        }
+
+        .qr-wrap img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+        }
+
+        .mesa-url-box {
+            font-size: 10px;
+            color: var(--gold);
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            word-break: break-all;
+            text-align: center;
+        }
+
+        .mesa-url-box a {
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .mesa-url-box a:hover {
+            text-decoration: underline;
+        }
+
+        .timer-bar {
+            height: 2px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: var(--gold);
+            border-radius: 2px;
+            transition: width 1s linear;
+        }
+
+        .timer-txt {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: .08em;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--surface2);
+            border-color: var(--muted);
+        }
+
+        .btn.gold {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #080705;
+            font-weight: 500;
+        }
+
+        .btn.gold:hover:not(:disabled) {
+            background: #e0be45;
+        }
+
+        .btn.red {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .btn.red:hover:not(:disabled) {
+            background: rgba(192, 57, 43, .1);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn.sm {
+            font-size: 10px;
+            padding: 6px 10px;
+            flex: 1;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .config-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .config-card h4 {
+            font-size: 12px;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .config-input {
+            width: 100%;
+            padding: 11px 14px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color .2s;
+            margin-bottom: 10px;
+        }
+
+        .config-input:focus {
+            border-color: var(--gold-dim);
+        }
+
+        .mode-toggle {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 12px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            transition: all .15s;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .mode-btn.active {
+            background: var(--gold);
+            color: #080705;
+            font-weight: 500;
+        }
+
+        .footer {
+            text-align: center;
+            padding-top: 24px;
+            margin-top: 24px;
+            border-top: 1px solid var(--border);
+            font-size: 10px;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <div style="display:flex; align-items:baseline; gap:0">
+            <div class="page-logo">Hendrix</div>
+            <div class="page-sub">Admin</div>
+        </div>
+        <div class="live-badge">
+            <div class="live-dot"></div>Firebase en tiempo real
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <div class="section-title">Mesas (QR Permanentes)</div>
+            <button class="btn gold sm" style="flex:none; padding: 8px 16px;" onclick="window._addMesa()">+ Generar
+                Nueva Mesa</button>
+        </div>
+        <div class="mesas-grid" id="mesas-grid">
+            <div style="color: var(--muted); font-size: 13px;">Cargando mesas...</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Configuración del Sistema</div>
+        <div class="config-grid">
+
+            <div class="config-card" style="grid-column: 1 / -1;">
+                <h4>🔗 URL Base (Crucial para los móviles)</h4>
+                <p style="font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.6">
+                    Pega aquí la URL de tu página subida a internet (Ej: <strong>https://hendrix-bar.web.app</strong>).
+                    Si usas "127.0.0.1", los móviles no podrán abrir el QR.
+                </p>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" class="config-input" id="base-url" placeholder="https://tu-enlace.web.app"
+                        style="margin:0;">
+                    <button class="btn gold" style="flex-shrink: 0;" onclick="saveBaseUrl()">Guardar URL</button>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <h4>Modo visual (pantalla bar)</h4>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="mode-arte" onclick="setMode('arte')">Arte</button>
+                    <button class="mode-btn" id="mode-video" onclick="setMode('video')">Video</button>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <h4>Playlist ambiente (Auto-DJ)</h4>
+                <input type="text" class="config-input" id="playlist-id" placeholder="Enlace de Playlist de YouTube">
+                <button class="btn gold" style="width:100%" onclick="savePlaylist()">Guardar playlist</button>
+            </div>
+
+            <div class="config-card">
+                <h4>Límite por mesa</h4>
+                <input type="number" class="config-input" id="limit-input" min="1" max="10" value="3">
+                <button class="btn gold" style="width:100%" onclick="saveLimit()">Guardar límite</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">Sistema Hendrix · Panel Administrativo · Firebase conectado</div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+        import { getDatabase, ref, set, get, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
+        
+        // MANTÉN TUS CREDENCIALES EXACTAMENTE IGUAL AQUÍ
+        const firebaseConfig = {
+            apiKey: "AIzaSyBr4mh8aVY-SgdMKWZblKQfAA3Ky3Q2X7g",
+            authDomain: "hendrix-jukebox.firebaseapp.com",
+            databaseURL: "https://hendrix-jukebox-default-rtdb.firebaseio.com",
+            projectId: "hendrix-jukebox"
+        };
+        const db = getDatabase(initializeApp(firebaseConfig));
+
+        const SESSION_SECS = 600;
+        let cdIntervals = {};
+        let currentBaseUrl = window.location.origin; // Por defecto intenta usar la URL actual
+
+        // ── 1. GESTIÓN DE LA URL BASE ──
+        onValue(ref(db, 'config/baseUrl'), snap => {
+            if (snap.exists()) {
+                currentBaseUrl = snap.val().replace(/\/$/, ""); // Elimina el slash final si lo tiene
+                document.getElementById('base-url').value = currentBaseUrl;
+            } else {
+                document.getElementById('base-url').value = currentBaseUrl;
+            }
+        });
+
+        window.saveBaseUrl = async () => {
+            let url = document.getElementById('base-url').value.trim();
+            if (!url) return;
+            await set(ref(db, 'config/baseUrl'), url);
+            alert('URL Base guardada. Los QR se actualizarán automáticamente.');
+        };
+
+        // ── 2. INICIALIZACIÓN DE MESAS ──
+        function genToken() { return Math.random().toString(36).substring(2, 10).toUpperCase(); }
+        function fmt(s) { return `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`; }
+
+        onValue(ref(db, 'mesas'), snap => {
+            if (snap.exists()) {
+                renderMesas(snap.val());
+            } else {
+                document.getElementById('mesas-grid').innerHTML = '<div style="color: var(--muted); font-size: 13px; text-align:center; width:100%;">No hay mesas configuradas. Haz clic en "Agregar Mesa" arriba.</div>';
+            }
+        });
+
+        function renderMesas(mesas) {
+            const grid = document.getElementById('mesas-grid');
+            grid.innerHTML = '';
+
+            Object.values(mesas).forEach(m => {
+                if (!m || !m.id) return; // Evita los undefined
+
+                const left = m.expiresAt ? Math.max(0, Math.round((m.expiresAt - Date.now()) / 1000)) : 0;
+                const pct = m.occupied ? Math.min(100, (left / SESSION_SECS) * 100) : 0;
+                const card = document.createElement('div');
+                card.className = 'mesa-card' + (m.occupied ? ' occupied' : '');
+
+                // Construcción de URL y API del QR
+                const mesaUrl = `${currentBaseUrl}/index.html?mesa=${m.id}&token=${m.token}`;
+                // Usamos la API de qrserver.com
+                const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(mesaUrl)}&margin=10`;
+
+                card.innerHTML = `
+                  <div class="mesa-top">
+                    <div><div class="mesa-num">${String(m.id).padStart(2, '0')}</div><div style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)">Mesa</div></div>
+                    <div class="mesa-status ${m.occupied ? 'busy' : 'free'}"><div class="sdot ${m.occupied ? 'busy' : 'free'}"></div>${m.occupied ? 'En uso' : 'Libre'}</div>
+                  </div>
+                  
+                  <div style="text-align: center;">
+                    <div class="qr-wrap">
+                        <img src="${qrImgSrc}" alt="QR Mesa ${m.id}" crossorigin="anonymous">
+                    </div>
+                  </div>
+
+                  <div class="mesa-url-box">
+                    <a href="${mesaUrl}" target="_blank">🔗 ${mesaUrl}</a>
+                  </div>
+
+                  ${m.occupied ? `
+                    <div class="timer-bar"><div class="timer-fill" id="bar-${m.id}" style="width:${pct}%"></div></div>
+                    <div class="timer-txt">Expira en <span id="cd-${m.id}">${fmt(left)}</span></div>
+                    <div class="btn-row">
+                        <button class="btn sm" onclick="window._free(${m.id})">Liberar mesa</button>
+                        <button class="btn red sm" id="btn-token-${m.id}" onclick="window._retoken(${m.id})">⚠️ Cambiar QR</button>
+                    </div>
+                  ` : `
+                    <div class="btn-row">
+                        <button class="btn sm" onclick="window._sim(${m.id})">Simular acceso</button>
+                        <button class="btn red sm" id="btn-token-${m.id}" onclick="window._retoken(${m.id})">⚠️ Cambiar QR</button>
+                    </div>
+                  `}
+                  
+                  <div class="btn-row" style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px;">
+                    <button class="btn gold sm" onclick="window._downloadQR(${m.id}, '${mesaUrl}')">📥 Descargar Imagen</button>
+                    <button class="btn red sm" style="flex:0.3;" onclick="window._deleteMesa(${m.id})" title="Eliminar Mesa">🗑️</button>
+                  </div>
+                `;
+                grid.appendChild(card);
+
+                // Cuenta regresiva visual
+                if (m.occupied && m.expiresAt) {
+                    clearInterval(cdIntervals[m.id]);
+                    cdIntervals[m.id] = setInterval(() => {
+                        const rem = Math.max(0, Math.round((m.expiresAt - Date.now()) / 1000));
+                        const cd = document.getElementById(`cd-${m.id}`);
+                        const bar = document.getElementById('bar-' + m.id);
+                        if (cd) cd.textContent = fmt(rem);
+                        if (bar) bar.style.width = Math.min(100, (rem / SESSION_SECS) * 100) + '%';
+                        if (rem <= 0) { clearInterval(cdIntervals[m.id]); window._free(m.id); }
+                    }, 1000);
+                }
+            });
+        }
+
+        // ── 3. FUNCIONES DE MESAS ──
+        window._addMesa = async () => {
+            const snap = await get(ref(db, 'mesas'));
+            let nextId = 1;
+            if (snap.exists()) {
+                const ids = Object.keys(snap.val()).map(Number).filter(n => !isNaN(n));
+                if (ids.length > 0) nextId = Math.max(...ids) + 1;
+            }
+            await set(ref(db, `mesas/${nextId}`), { id: nextId, token: genToken(), occupied: false, deviceId: null, expiresAt: null });
+        };
+
+        window._deleteMesa = async (id) => {
+            if (confirm(`¿Estás seguro de que quieres eliminar la Mesa ${id} por completo?`)) {
+                clearInterval(cdIntervals[id]);
+                await remove(ref(db, `mesas/${id}`));
+            }
+        };
+
+        window._free = async id => {
+            clearInterval(cdIntervals[id]);
+            await update(ref(db, `mesas/${id}`), { occupied: false, deviceId: null, expiresAt: null });
+        };
+
+        window._sim = async id => {
+            await update(ref(db, `mesas/${id}`), { occupied: true, deviceId: 'sim_' + Date.now(), expiresAt: Date.now() + SESSION_SECS * 1000 });
+        };
+
+        // Lógica de los 5 segundos de espera al invalidar QR
+        window._retoken = (id) => {
+            const msg = '🚨 ¡ADVERTENCIA! 🚨\n\nSi generas un nuevo código QR, el papel que tienes impreso en esa mesa DEJARÁ DE FUNCIONAR INMEDIATAMENTE.\n\nTendrás que descargar e imprimir el nuevo QR para que los clientes puedan entrar.\n\n¿Estás 100% seguro de que deseas inutilizar el QR anterior?';
+            if (confirm(msg)) {
+                const btn = document.getElementById(`btn-token-${id}`);
+                btn.disabled = true;
+                let timeLeft = 5;
+                btn.innerText = `Pensando... ${timeLeft}s`;
+
+                const iv = setInterval(() => {
+                    timeLeft--;
+                    btn.innerText = `Pensando... ${timeLeft}s`;
+                    if (timeLeft <= 0) {
+                        clearInterval(iv);
+                        update(ref(db, `mesas/${id}`), { token: genToken(), occupied: false, deviceId: null, expiresAt: null })
+                            .then(() => {
+                                alert(`✅ El QR de la Mesa ${id} ha sido invalidado exitosamente.\n\nPor favor, presiona "Descargar Imagen" e imprime el nuevo QR.`);
+                            });
+                    }
+                }, 1000);
+            }
+        };
+
+        // Descarga utilizando API pública externa y Blob
+        window._downloadQR = async (id, url) => {
+            const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&data=${encodeURIComponent(url)}&margin=10`;
+            try {
+                const response = await fetch(apiUrl);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = `Mesa_${id}_QR_Hendrix.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(blobUrl);
+            } catch (e) {
+                // Si la red bloquea la descarga, simplemente abre la imagen para guardarla manualmente
+                window.open(apiUrl, '_blank');
+            }
+        };
+
+        // ── 4. CONFIGURACIÓN ──
+        window.setMode = async (m) => await set(ref(db, 'config/viewMode'), m);
+        onValue(ref(db, 'config/viewMode'), snap => {
+            const m = snap.val() || 'arte';
+            document.getElementById('mode-arte').classList.toggle('active', m === 'arte');
+            document.getElementById('mode-video').classList.toggle('active', m === 'video');
+        });
+
+        window.savePlaylist = async () => {
+            let id = document.getElementById('playlist-id').value.trim();
+            if (id.includes('list=')) {
+                const params = new URLSearchParams(id.substring(id.indexOf('?')));
+                id = params.get('list');
+            }
+            if (!id) return;
+            await set(ref(db, 'config/ambientPlaylistId'), id);
+            alert('Playlist de ambiente guardada ✓');
+        };
+
+        onValue(ref(db, 'config/ambientPlaylistId'), snap => {
+            if (snap.exists()) document.getElementById('playlist-id').value = snap.val();
+        });
+
+        window.saveLimit = async () => {
+            const v = parseInt(document.getElementById('limit-input').value);
+            if (v >= 1 && v <= 10) { await set(ref(db, 'config/maxPerMesa'), v); alert('Límite guardado ✓'); }
+        };
+
+        onValue(ref(db, 'config/maxPerMesa'), snap => {
+            if (snap.exists()) document.getElementById('limit-input').value = snap.val();
+        });
+
+        
+    const adminSearch = document.getElementById('admin-search');
+    const adminResults = document.getElementById('admin-results');
+
+        // Buscador en Admin
+        adminSearch.addEventListener('input', async (e) => {
+            const q = e.target.value;
+            if (q.length < 3) return;
+
+            const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=5&type=video&videoCategoryId=10&q=${encodeURIComponent(q)}&key=TU_API_KEY`;
+            const res = await fetch(url);
+            const data = await res.json();
+
+            adminResults.innerHTML = data.items.map(item => `
+                <div class="q-item">
+                    <span>${item.snippet.title}</span>
+                    <button class="btn gold sm" onclick="agregarDesdeAdmin('${item.id.videoId}', '${item.snippet.title.replace(/'/g, "")}')">Agregar</button>
+                </div>
+            `).join('');
+        });
+
+        window.agregarDesdeAdmin = (vid, title) => {
+            set(ref(db, `mesas/1/cola/${Date.now()}`), {
+                videoId: vid, title: title, artist: 'Admin Hendrix', agregadoEn: Date.now()
+            });
+            alert('Canción agregada por el Admin');
+        };
+    </script>
+</body>
+
+</html>

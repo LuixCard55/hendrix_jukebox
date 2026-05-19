@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hendrix — Acceso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080705;
+            --surface: #111009;
+            --border: #2a2520;
+            --gold: #D4AF37;
+            --gold-dim: #7a6418;
+            --text: #F0E6D2;
+            --muted: #6b6255;
+            --red: #c0392b;
+            --r: 12px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Fondo de vinilo */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 30% 20%, rgba(212, 175, 55, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(212, 175, 55, 0.04) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: .4;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px 40px;
+            text-align: center;
+            max-width: 340px;
+            width: 90%;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(212, 175, 55, 0.04);
+            animation: rise .6s cubic-bezier(.2, .8, .2, 1) both;
+            position: relative;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20%;
+            right: 20%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 56px;
+            letter-spacing: .12em;
+            color: var(--gold);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .tagline {
+            font-size: 10px;
+            letter-spacing: .35em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 40px;
+        }
+
+        .mesa-display {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 72px;
+            line-height: 1;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .mesa-label {
+            font-size: 11px;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 32px;
+        }
+
+        .status {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 28px;
+            min-height: 20px;
+            transition: color .3s;
+        }
+
+        .status.ok {
+            color: #7abf6e;
+        }
+
+        .status.err {
+            color: var(--red);
+        }
+
+        .btn-enter {
+            width: 100%;
+            padding: 16px;
+            background: var(--gold);
+            border: none;
+            border-radius: var(--r);
+            color: #080705;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all .2s;
+            display: none;
+        }
+
+        .btn-enter:hover {
+            background: #e0be45;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, .25);
+        }
+
+        .btn-enter:active {
+            transform: translateY(0);
+        }
+
+        /* Occupied / Expired states */
+        .state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .state-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 30px;
+            letter-spacing: .08em;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+
+        .state-body {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .btn-retry {
+            width: 100%;
+            padding: 14px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .btn-retry:hover {
+            border-color: var(--gold-dim);
+            background: rgba(212, 175, 55, .04);
+        }
+
+        .dot-loader {
+            display: inline-flex;
+            gap: 5px;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .dot-loader span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--gold-dim);
+            animation: blink 1.4s infinite;
+        }
+
+        .dot-loader span:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .dot-loader span:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        @keyframes blink {
+
+            0%,
+            80%,
+            100% {
+                opacity: .3
+            }
+
+            40% {
+                opacity: 1
+            }
+        }
+
+        .footer {
+            margin-top: 32px;
+            font-size: 10px;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            opacity: .5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card" id="card">
+        <!-- Estado: Detectando -->
+        <div id="view-detecting">
+            <div class="logo">Hendrix</div>
+            <div class="tagline">Jukebox · Rock Vivo</div>
+            <div class="dot-loader"><span></span><span></span><span></span></div>
+            <div class="status" id="detect-status">Detectando tu mesa…</div>
+            <div class="footer">Sistema de acceso por QR</div>
+        </div>
+
+        <!-- Estado: Mesa lista -->
+        <div id="view-ready" style="display:none">
+            <div class="logo">Hendrix</div>
+            <div class="tagline">Jukebox · Rock Vivo</div>
+            <div class="mesa-display" id="mesa-num">—</div>
+            <div class="mesa-label">Mesa</div>
+            <div class="status ok">Mesa autorizada ✓</div>
+            <button class="btn-enter" id="btn-enter">Entrar a la rockola</button>
+            <div class="footer">Sesión de 10 minutos</div>
+        </div>
+
+        <!-- Estado: Ocupada -->
+        <div id="view-occupied" style="display:none">
+            <span class="state-icon">🔒</span>
+            <div class="state-title">Mesa ocupada</div>
+            <div class="state-body">Alguien ya está usando esta mesa. Espera a que termine su sesión para ingresar.
+            </div>
+            <button class="btn-retry" onclick="location.reload()">Reintentar</button>
+        </div>
+
+        <!-- Estado: Inválido / Expirado -->
+        <div id="view-invalid" style="display:none">
+            <span class="state-icon">⚠️</span>
+            <div class="state-title">Acceso inválido</div>
+            <div class="state-body">Este QR no es válido o ya expiró. Pide al encargado que genere uno nuevo para tu
+                mesa.</div>
+        </div>
+
+        <!-- Estado: Sin QR -->
+        <div id="view-noqr" style="display:none">
+            <span class="state-icon">📱</span>
+            <div class="state-title">Escanea el QR</div>
+            <div class="state-body">Para acceder a la rockola, escanea el código QR que está sobre tu mesa.</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
+        import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBr4mh8aVY-SgdMKWZblKQfAA3Ky3Q2X7g",
+            authDomain: "hendrix-jukebox.firebaseapp.com",
+            databaseURL: "https://hendrix-jukebox-default-rtdb.firebaseio.com",
+            projectId: "hendrix-jukebox"
+        };
+        const db = getDatabase(initializeApp(firebaseConfig));
+
+        const SESSION_SECS = 600;
+
+        function show(id) {
+            ['detecting', 'ready', 'occupied', 'invalid', 'noqr'].forEach(v => {
+                document.getElementById(`view-${v}`).style.display = v === id ? 'block' : 'none';
+            });
+        }
+
+        function getDeviceId() {
+            let id = localStorage.getItem('hx_device');
+            if (!id) { id = 'dv_' + Math.random().toString(36).substring(2, 14); localStorage.setItem('hx_device', id); }
+            return id;
+        }
+
+        async function init() {
+            const params = new URLSearchParams(location.search);
+            const mesaId = params.get('mesa');
+            const token = params.get('token');
+
+            if (!mesaId || !token) { show('noqr'); return; }
+
+            const deviceId = getDeviceId();
+
+            try {
+                const snap = await get(ref(db, `mesas/${mesaId}`));
+                if (!snap.exists()) { show('invalid'); return; }
+
+                const mesa = snap.val();
+
+                // Token inválido
+                if (mesa.token !== token) { show('invalid'); return; }
+
+                // Mesa ocupada por otro dispositivo con sesión vigente
+                if (mesa.occupied && mesa.deviceId !== deviceId) {
+                    if (mesa.expiresAt && Date.now() < mesa.expiresAt) {
+                        show('occupied'); return;
+                    }
+                    // Sesión vencida — liberar automáticamente
+                    await update(ref(db, `mesas/${mesaId}`), { occupied: false, deviceId: null, expiresAt: null });
+                }
+
+                // Mostrar mesa
+                document.getElementById('mesa-num').textContent = String(mesaId).padStart(2, '0');
+                const btnEnter = document.getElementById('btn-enter');
+                btnEnter.style.display = 'block';
+                show('ready');
+
+                btnEnter.onclick = async () => {
+                    const expiresAt = Date.now() + SESSION_SECS * 1000;
+                    await update(ref(db, `mesas/${mesaId}`), { occupied: true, deviceId, expiresAt });
+                    location.href = `playlist.html?mesa=${mesaId}&token=${token}&device=${deviceId}`;
+                };
+
+            } catch (e) {
+                show('invalid');
+                console.error(e);
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
