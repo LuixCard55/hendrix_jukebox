@@ -40,7 +40,6 @@
             overflow: hidden;
         }
 
-        /* Fondo de vinilo */
         body::before {
             content: '';
             position: fixed;
@@ -79,7 +78,6 @@
                 opacity: 0;
                 transform: translateY(24px) scale(.97);
             }
-
             to {
                 opacity: 1;
                 transform: translateY(0) scale(1);
@@ -140,7 +138,6 @@
         .status.ok {
             color: #7abf6e;
         }
-
         .status.err {
             color: var(--red);
         }
@@ -172,7 +169,6 @@
             transform: translateY(0);
         }
 
-        /* Occupied / Expired states */
         .state-icon {
             font-size: 48px;
             margin-bottom: 16px;
@@ -233,19 +229,16 @@
         .dot-loader span:nth-child(2) {
             animation-delay: .2s;
         }
-
         .dot-loader span:nth-child(3) {
             animation-delay: .4s;
         }
 
         @keyframes blink {
-
             0%,
             80%,
             100% {
                 opacity: .3
             }
-
             40% {
                 opacity: 1
             }
@@ -288,18 +281,16 @@
         <!-- Estado: Ocupada -->
         <div id="view-occupied" style="display:none">
             <span class="state-icon">🔒</span>
-            <div class="state-title">Mesa ocupada</div>
-            <div class="state-body">Alguien ya está usando esta mesa. Espera a que termine su sesión para ingresar.
-            </div>
+            <div class="state-title">Mesa en uso</div>
+            <div class="state-body">Esta mesa ya tiene una sesión activa. Espera a que termine para ingresar.</div>
             <button class="btn-retry" onclick="location.reload()">Reintentar</button>
         </div>
 
         <!-- Estado: Inválido / Expirado -->
         <div id="view-invalid" style="display:none">
             <span class="state-icon">⚠️</span>
-            <div class="state-title">Acceso inválido</div>
-            <div class="state-body">Este QR no es válido o ya expiró. Pide al encargado que genere uno nuevo para tu
-                mesa.</div>
+            <div class="state-title">QR no reconocido</div>
+            <div class="state-body">Este QR no pertenece a ninguna mesa. Pide ayuda al encargado.</div>
         </div>
 
         <!-- Estado: Sin QR -->
@@ -307,6 +298,21 @@
             <span class="state-icon">📱</span>
             <div class="state-title">Escanea el QR</div>
             <div class="state-body">Para acceder a la rockola, escanea el código QR que está sobre tu mesa.</div>
+        </div>
+
+        <!-- Estado: Sistema cerrado -->
+        <div id="view-closed" style="display:none">
+            <span class="state-icon">🎸</span>
+            <div class="state-title">Volvemos pronto</div>
+            <div class="state-body" id="closed-msg">El bar abre hoy a las 19:00. Escanea el QR cuando volvamos a abrir.</div>
+        </div>
+
+        <!-- Estado: Sesión expirada (para acceso directo) -->
+        <div id="view-expired" style="display:none">
+            <span class="state-icon">⏱</span>
+            <div class="state-title">Sesión terminada</div>
+            <div class="state-body">Tu sesión cerró por inactividad. Escanea el QR para volver a entrar.</div>
+            <button class="btn-retry" onclick="location.reload()">Reintentar</button>
         </div>
     </div>
 
@@ -325,17 +331,72 @@
         const SESSION_SECS = 600;
 
         function show(id) {
-            ['detecting', 'ready', 'occupied', 'invalid', 'noqr'].forEach(v => {
+            ['detecting', 'ready', 'occupied', 'invalid', 'noqr', 'closed', 'expired'].forEach(v => {
                 document.getElementById(`view-${v}`).style.display = v === id ? 'block' : 'none';
             });
         }
 
         function getDeviceId() {
             let id = localStorage.getItem('hx_device');
-            if (!id) { id = 'dv_' + Math.random().toString(36).substring(2, 14); localStorage.setItem('hx_device', id); }
+            if (!id) { id = 'dv_' + Math.random().toString(36).substring(2, 14);
+                localStorage.setItem('hx_device', id); }
             return id;
         }
 
+        // ── VERIFICAR HORARIO ──
+        async function checkSchedule() {
+            try {
+                const snap = await get(ref(db, 'config/horario'));
+                if (!snap.exists()) return true; // Si no hay horario configurado, asumir abierto
+
+                const data = snap.val();
+                const now = new Date();
+                const h = now.getHours();
+                const m = now.getMinutes();
+                const currentMinutes = h * 60 + m;
+
+                const openH = data.aperturaHora ?? 19;
+                const openM = data.aperturaMins ?? 0;
+                const closeH = data.cierreHora ?? 3;
+                const closeM = data.cierreMins ?? 0;
+                const manualOverride = data.sistemaAbierto;
+
+                if (manualOverride !== undefined && manualOverride !== null) {
+                    return manualOverride === true;
+                }
+
+                const openMinutes = openH * 60 + openM;
+                let closeMinutes = closeH * 60 + closeM;
+                if (closeMinutes <= openMinutes) closeMinutes += 1440;
+
+                let currentAdjusted = currentMinutes;
+                if (currentAdjusted < openMinutes && closeMinutes > 1440) {
+                    currentAdjusted += 1440;
+                }
+
+                const isOpen = (currentAdjusted >= openMinutes && currentAdjusted < closeMinutes);
+                return isOpen;
+            } catch (e) {
+                console.error('Error checking schedule:', e);
+                return true;
+            }
+        }
+
+        function getScheduleMessage() {
+            return get(ref(db, 'config/horario')).then(snap => {
+                if (!snap.exists()) return 'El bar está cerrado. Escanea el QR cuando volvamos a abrir.';
+                const data = snap.val();
+                const openH = data.aperturaHora ?? 19;
+                const openM = data.aperturaMins ?? 0;
+                const closeH = data.cierreHora ?? 3;
+                const closeM = data.cierreMins ?? 0;
+                const openStr = `${String(openH).padStart(2, '0')}:${String(openM).padStart(2, '0')}`;
+                const closeStr = `${String(closeH).padStart(2, '0')}:${String(closeM).padStart(2, '0')}`;
+                return `El bar abre de ${openStr} a ${closeStr}. Escanea el QR cuando estemos abiertos.`;
+            });
+        }
+
+        // ── INICIO ──
         async function init() {
             const params = new URLSearchParams(location.search);
             const mesaId = params.get('mesa');
@@ -343,6 +404,16 @@
 
             if (!mesaId || !token) { show('noqr'); return; }
 
+            // 1. Verificar horario
+            const isOpen = await checkSchedule();
+            if (!isOpen) {
+                const msg = await getScheduleMessage();
+                document.getElementById('closed-msg').textContent = msg;
+                show('closed');
+                return;
+            }
+
+            // 2. Validar mesa
             const deviceId = getDeviceId();
 
             try {
@@ -357,10 +428,40 @@
                 // Mesa ocupada por otro dispositivo con sesión vigente
                 if (mesa.occupied && mesa.deviceId !== deviceId) {
                     if (mesa.expiresAt && Date.now() < mesa.expiresAt) {
-                        show('occupied'); return;
+                        // Verificar si hay heartbeat reciente
+                        if (mesa.lastHeartbeat && Date.now() - mesa.lastHeartbeat < 660000) {
+                            show('occupied');
+                            return;
+                        } else {
+                            // Sin heartbeat, liberar automáticamente
+                            await update(ref(db, `mesas/${mesaId}`), {
+                                occupied: false,
+                                deviceId: null,
+                                expiresAt: null,
+                                lastHeartbeat: null
+                            });
+                        }
+                    } else {
+                        // Sesión vencida — liberar
+                        await update(ref(db, `mesas/${mesaId}`), {
+                            occupied: false,
+                            deviceId: null,
+                            expiresAt: null,
+                            lastHeartbeat: null
+                        });
                     }
-                    // Sesión vencida — liberar automáticamente
-                    await update(ref(db, `mesas/${mesaId}`), { occupied: false, deviceId: null, expiresAt: null });
+                }
+
+                // Si está ocupada por el mismo deviceId pero la sesión expiró
+                if (mesa.occupied && mesa.deviceId === deviceId) {
+                    if (mesa.expiresAt && Date.now() > mesa.expiresAt) {
+                        await update(ref(db, `mesas/${mesaId}`), {
+                            occupied: false,
+                            deviceId: null,
+                            expiresAt: null,
+                            lastHeartbeat: null
+                        });
+                    }
                 }
 
                 // Mostrar mesa
@@ -371,7 +472,12 @@
 
                 btnEnter.onclick = async () => {
                     const expiresAt = Date.now() + SESSION_SECS * 1000;
-                    await update(ref(db, `mesas/${mesaId}`), { occupied: true, deviceId, expiresAt });
+                    await update(ref(db, `mesas/${mesaId}`), {
+                        occupied: true,
+                        deviceId,
+                        expiresAt,
+                        lastHeartbeat: Date.now()
+                    });
                     location.href = `playlist.html?mesa=${mesaId}&token=${token}&device=${deviceId}`;
                 };
 

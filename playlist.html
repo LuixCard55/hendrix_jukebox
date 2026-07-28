@@ -600,6 +600,39 @@
             max-width: 260px;
             line-height: 1.7;
         }
+
+        /* Cerrado overlay */
+        #closed-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 7, 5, .95);
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 16px;
+            padding: 40px;
+        }
+
+        #closed-overlay .icon {
+            font-size: 52px;
+        }
+
+        #closed-overlay .title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            letter-spacing: .08em;
+            color: var(--text);
+        }
+
+        #closed-overlay .body {
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 260px;
+            line-height: 1.7;
+        }
     </style>
 </head>
 
@@ -669,9 +702,15 @@
         <div class="body">Tu sesión terminó por inactividad. Escanea el QR de tu mesa para volver a entrar.</div>
     </div>
 
+    <div id="closed-overlay">
+        <div class="icon">🎸</div>
+        <div class="title">Volvemos pronto</div>
+        <div class="body" id="closed-message">El bar está cerrado. Escanea el QR cuando volvamos a abrir.</div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
+        import { getDatabase, ref, set, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBr4mh8aVY-SgdMKWZblKQfAA3Ky3Q2X7g",
@@ -698,14 +737,106 @@
         let sessionEnd = Date.now() + SESSION_SECS * 1000;
         let activityTO = null;
         let sessionIV = null;
+        let heartbeatIV = null;
+        let isSessionExpired = false;
 
+        // ── HEARTBEAT ──
+        function startHeartbeat() {
+            if (heartbeatIV) clearInterval(heartbeatIV);
+            // Escribir heartbeat inmediatamente
+            set(ref(db, `mesas/${mesa}/lastHeartbeat`), Date.now());
+            heartbeatIV = setInterval(() => {
+                if (!isSessionExpired) {
+                    set(ref(db, `mesas/${mesa}/lastHeartbeat`), Date.now());
+                }
+            }, 30000);
+        }
+
+        function stopHeartbeat() {
+            if (heartbeatIV) { clearInterval(heartbeatIV); heartbeatIV = null; }
+        }
+
+        // ── CONTROL DE HORARIO ──
+        let isSystemOpen = true;
+        let closeMessage = 'El bar está cerrado. Escanea el QR cuando volvamos a abrir.';
+
+        function checkSchedule() {
+            const now = new Date();
+            const h = now.getHours();
+            const m = now.getMinutes();
+            const currentMinutes = h * 60 + m;
+
+            // Leer configuración de horario de Firebase
+            get(ref(db, 'config/horario')).then(snap => {
+                if (!snap.exists()) return;
+                const data = snap.val();
+                const openH = data.aperturaHora ?? 19;
+                const openM = data.aperturaMins ?? 0;
+                const closeH = data.cierreHora ?? 3;
+                const closeM = data.cierreMins ?? 0;
+                const manualOverride = data.sistemaAbierto;
+
+                const openMinutes = openH * 60 + openM;
+                let closeMinutes = closeH * 60 + closeM;
+                // Si cierre es menor que apertura, significa que cruza medianoche
+                if (closeMinutes <= openMinutes) closeMinutes += 1440;
+
+                let currentAdjusted = currentMinutes;
+                // Si estamos antes de la apertura pero el cierre cruza medianoche,
+                // ajustamos para que la comparación sea correcta
+                if (currentAdjusted < openMinutes && closeMinutes > 1440) {
+                    currentAdjusted += 1440;
+                }
+
+                let isOpen = true;
+                if (manualOverride !== undefined && manualOverride !== null) {
+                    isOpen = manualOverride === true;
+                } else {
+                    isOpen = (currentAdjusted >= openMinutes && currentAdjusted < closeMinutes);
+                }
+
+                isSystemOpen = isOpen;
+                const openStr = `${String(openH).padStart(2, '0')}:${String(openM).padStart(2, '0')}`;
+                const closeStr = `${String(closeH).padStart(2, '0')}:${String(closeM).padStart(2, '0')}`;
+                closeMessage = `El bar abre de ${openStr} a ${closeStr}. Escanea el QR cuando estemos abiertos.`;
+
+                if (!isSystemOpen) {
+                    showClosedOverlay();
+                } else {
+                    document.getElementById('closed-overlay').style.display = 'none';
+                }
+            });
+        }
+
+        function showClosedOverlay() {
+            document.getElementById('closed-message').textContent = closeMessage;
+            document.getElementById('closed-overlay').style.display = 'flex';
+            // Detener heartbeat
+            stopHeartbeat();
+            // Si la sesión está activa, liberar la mesa
+            if (mesa && token) {
+                update(ref(db, `mesas/${mesa}`), { occupied: false, deviceId: null, expiresAt: null, lastHeartbeat: null });
+            }
+            isSessionExpired = true;
+        }
+
+        // Escuchar cambios en horario en tiempo real
+        onValue(ref(db, 'config/horario'), () => {
+            if (!isSessionExpired) checkSchedule();
+        });
+
+        // ── RESET ACTIVITY ──
         function resetActivity() {
             clearTimeout(activityTO);
-            activityTO = setTimeout(expireSession, INACTIVITY_SECS * 1000);
+            if (!isSessionExpired && isSystemOpen) {
+                activityTO = setTimeout(expireSession, INACTIVITY_SECS * 1000);
+            }
         }
 
         async function expireSession() {
-            await update(ref(db, `mesas/${mesa}`), { occupied: false, deviceId: null, expiresAt: null });
+            isSessionExpired = true;
+            stopHeartbeat();
+            await update(ref(db, `mesas/${mesa}`), { occupied: false, deviceId: null, expiresAt: null, lastHeartbeat: null });
             clearInterval(sessionIV);
             document.getElementById('expired-overlay').style.display = 'flex';
         }
@@ -717,7 +848,10 @@
         sessionIV = setInterval(() => {
             const left = Math.max(0, Math.round((sessionEnd - Date.now()) / 1000));
             stimerEl.textContent = `${Math.floor(left / 60).toString().padStart(2, '0')}:${(left % 60).toString().padStart(2, '0')}`;
-            if (left <= 0) { clearInterval(sessionIV); expireSession(); }
+            if (left <= 0 && !isSessionExpired) {
+                clearInterval(sessionIV);
+                expireSession();
+            }
         }, 1000);
 
         window.switchTab = (tab) => {
@@ -731,12 +865,8 @@
         let myQueueCount = 0;
         let nowPlayingInfo = null;
 
-        onValue(ref(db, `mesas/1/nowPlaying`), snap => {
-            nowPlayingInfo = snap.val();
-            renderQueue();
-        });
-
-        onValue(ref(db, `mesas/1/cola`), snap => {
+        // Escuchar cola global
+        onValue(ref(db, 'colaGlobal'), snap => {
             const data = snap.val();
             globalQueue = data ? Object.entries(data).map(([k, v]) => ({ ...v, id: k })).sort((a, b) => a.agregadoEn - b.agregadoEn) : [];
             myQueueCount = globalQueue.filter(s => s.deviceId === deviceId).length;
@@ -745,6 +875,11 @@
             document.getElementById('queue-count').textContent = globalQueue.length;
             document.getElementById('tab-badge').textContent = globalQueue.length;
             renderResults();
+        });
+
+        onValue(ref(db, 'config/nowPlaying'), snap => {
+            nowPlayingInfo = snap.val();
+            renderQueue();
         });
 
         function renderQueue() {
@@ -783,7 +918,7 @@
                   <div class="q-info">
                     ${isPlayingClient ? '<div class="now-label">Sonando ahora</div>' : (isNext ? '<div class="now-label" style="color:var(--muted);">Siguiente en reproducirse</div>' : '')}
                     <div class="q-title">${escHtml(t.title)}</div>
-                    <div class="q-artist">${escHtml(t.artist)}</div>
+                    <div class="q-artist">${escHtml(t.artist)} ${t.mesaId ? `· Mesa ${t.mesaId}` : ''}</div>
                   </div>
                 </div>`;
             }).join('');
@@ -830,26 +965,32 @@
                 const data = await res.json();
                 if (data.error) { resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">⚠️</span>Error de búsqueda. Intenta de nuevo.</div>`; return; }
                 if (!data.items?.length) { resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">🎵</span>No se encontraron resultados para "<strong>${escHtml(query)}</strong>"</div>`; return; }
-                const seen = new Set(); allResults = [];
+                const seen = new Set();
+                allResults = [];
                 for (const item of data.items) {
                     const a = analizar(item.snippet.title, item.snippet.channelTitle);
                     const key = `${a.artist.toLowerCase()}·${a.title.toLowerCase()}`;
-                    if (!seen.has(key)) { seen.add(key); allResults.push({ videoId: item.id.videoId, thumb: item.snippet.thumbnails.default.url, title: a.title, artist: a.artist, category: a.category, badge: a.badge, }); }
+                    if (!seen.has(key)) { seen.add(key);
+                        allResults.push({ videoId: item.id.videoId, thumb: item.snippet.thumbnails.default.url, title: a.title, artist: a.artist, category: a.category, badge: a.badge, }); }
                 }
                 renderResults();
             } catch (e) { resultsDiv.innerHTML = `<div class="empty-state"><span class="empty-icon">⚠️</span>Sin conexión con la disquera.</div>`; }
         }
 
         function analizar(title, channel) {
-            let tl = title.toLowerCase(), category = 'estandar', badge = '';
-            if (tl.includes('karaoke') || tl.includes('instrumental')) { category = 'karaoke'; badge = '<span class="badge b-karaoke">Karaoke</span>'; }
-            else if (tl.includes('cover') || tl.includes('acoustic') || tl.includes('acústico')) { category = 'cover'; badge = '<span class="badge b-cover">Acústico</span>'; }
-            else if (tl.includes('letra') || tl.includes('lyric')) { category = 'letra'; badge = '<span class="badge b-letra">Letra</span>'; }
-            else if (tl.includes('en vivo') || tl.includes('live') || tl.includes('concierto')) { category = 'live'; badge = '<span class="badge b-live">Vivo</span>'; }
-            else if (tl.includes('oficial') || tl.includes('official') || channel.toLowerCase().includes('vevo') || channel.includes('- Topic')) { category = 'oficial'; badge = '<span class="badge b-oficial">Estudio</span>'; }
+            let tl = title.toLowerCase(),
+                category = 'estandar',
+                badge = '';
+            if (tl.includes('karaoke') || tl.includes('instrumental')) { category = 'karaoke';
+                badge = '<span class="badge b-karaoke">Karaoke</span>'; } else if (tl.includes('cover') || tl.includes('acoustic') || tl.includes('acústico')) { category = 'cover';
+                badge = '<span class="badge b-cover">Acústico</span>'; } else if (tl.includes('letra') || tl.includes('lyric')) { category = 'letra';
+                badge = '<span class="badge b-letra">Letra</span>'; } else if (tl.includes('en vivo') || tl.includes('live') || tl.includes('concierto')) { category = 'live';
+                badge = '<span class="badge b-live">Vivo</span>'; } else if (tl.includes('oficial') || tl.includes('official') || channel.toLowerCase().includes('vevo') || channel.includes('- Topic')) { category = 'oficial';
+                badge = '<span class="badge b-oficial">Estudio</span>'; }
             let clean = title.replace(/\[.*?\]/g, '').replace(/\(.*?[Vv]ideo.*?\)/g, '').replace(/\(.*?[Aa]udio.*?\)/g, '').replace(/\(.*?[Oo]ficial.*?\)/g, '').trim();
             let artist = channel.replace(/\s*-\s*Topic|\s*VEVO/gi, '').trim();
-            if (clean.includes(' - ')) { const parts = clean.split(' - '); artist = parts[0].trim(); clean = parts.slice(1).join(' - ').trim(); }
+            if (clean.includes(' - ')) { const parts = clean.split(' - '); artist = parts[0].trim();
+                clean = parts.slice(1).join(' - ').trim(); }
             return { title: clean, artist, category, badge };
         }
 
@@ -860,8 +1001,8 @@
             const limitReached = myQueueCount >= MAX_PER_MESA;
             resultsDiv.innerHTML = filtered.map(item => {
                 const alreadyIn = inQueue.has(item.videoId);
-                const disabled = alreadyIn || limitReached;
-                const btnLabel = alreadyIn ? 'En cola' : limitReached ? `Límite (${MAX_PER_MESA})` : '+ Agregar';
+                const disabled = alreadyIn || limitReached || !isSystemOpen;
+                const btnLabel = alreadyIn ? 'En cola' : limitReached ? `Límite (${MAX_PER_MESA})` : !isSystemOpen ? 'Cerrado' : '+ Agregar';
                 return `
                 <div class="song-card">
                   <img class="song-thumb" src="${item.thumb}" loading="lazy">
@@ -875,17 +1016,34 @@
         }
 
         window.agregar = async (videoId, title, artist) => {
+            if (!isSystemOpen) { showToast('El bar está cerrado. No se pueden agregar canciones.'); return; }
             if (myQueueCount >= MAX_PER_MESA) { showToast(`Máximo ${MAX_PER_MESA} canciones por mesa`); return; }
             const ts = Date.now();
-            await set(ref(db, `mesas/1/cola/${ts}`), { videoId, title, artist, deviceId, agregadoEn: ts });
+            await set(ref(db, `colaGlobal/${ts}`), { videoId, title, artist, deviceId, mesaId: mesa, agregadoEn: ts });
             showToast('¡Canción agregada a la cola!');
             renderResults();
             setTimeout(() => switchTab('queue'), 800);
         };
 
         function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800); }
+
         function escHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
         function escAttr(s) { return (s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+        // ── INICIO ──
+        // Verificar horario al cargar
+        checkSchedule();
+        // Iniciar heartbeat si el sistema está abierto
+        if (isSystemOpen) startHeartbeat();
+
+        // También verificar al reconectar
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                checkSchedule();
+                if (isSystemOpen && !isSessionExpired) startHeartbeat();
+            }
+        });
     </script>
 </body>
 
