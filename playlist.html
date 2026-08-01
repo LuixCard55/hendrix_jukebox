@@ -60,7 +60,6 @@
             opacity: .35;
         }
 
-        /* ─── HEADER ─── */
         .header {
             padding: 20px 20px 16px;
             border-bottom: 1px solid var(--border);
@@ -109,12 +108,10 @@
         }
 
         @keyframes pulse {
-
             0%,
             100% {
                 opacity: 1
             }
-
             50% {
                 opacity: .25
             }
@@ -126,7 +123,6 @@
             letter-spacing: .05em;
         }
 
-        /* ─── TABS ─── */
         .tabs {
             display: flex;
             border-bottom: 1px solid var(--border);
@@ -197,7 +193,6 @@
             border-radius: 2px;
         }
 
-        /* ─── BADGE NEW ─── */
         .badge-new {
             display: inline-block;
             font-size: 7px;
@@ -222,7 +217,6 @@
             }
         }
 
-        /* ─── BUSCAR ─── */
         .search-wrap {
             padding: 16px 20px;
             position: sticky;
@@ -474,7 +468,6 @@
             animation-delay: .4s;
         }
 
-        /* ─── COLA ─── */
         .queue-header {
             padding: 16px 20px;
             border-bottom: 1px solid var(--border);
@@ -587,7 +580,6 @@
             margin-bottom: 2px;
         }
 
-        /* ─── HISTORIAL ─── */
         .history-sub-nav {
             display: flex;
             gap: 4px;
@@ -778,7 +770,85 @@
             opacity: .5;
         }
 
-        /* ─── PLAYLIST AMBIENTE CARD ─── */
+        .session-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 12px 14px;
+            transition: border-color .15s;
+            margin-bottom: 8px;
+        }
+
+        .session-card:hover {
+            border-color: var(--gold-dim);
+        }
+
+        .session-card .session-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .session-card .session-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gold);
+        }
+
+        .session-card .session-meta {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .session-card .session-songs {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+            display: none;
+        }
+
+        .session-card .session-songs.open {
+            display: block;
+        }
+
+        .session-card .session-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .session-card .session-actions .btn-sm {
+            padding: 4px 10px;
+            font-size: 10px;
+            min-height: 28px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .session-card .session-actions .btn-sm:hover {
+            border-color: var(--gold-dim);
+            color: var(--text);
+        }
+
+        .session-card .session-actions .btn-sm.gold {
+            border-color: var(--gold-dim);
+            color: var(--gold);
+        }
+
+        .session-card .session-actions .btn-sm.gold:hover {
+            background: var(--gold);
+            color: #080705;
+        }
+
         .ambient-playlist-card {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -822,22 +892,6 @@
             display: block;
         }
 
-        .ambient-playlist-card .pl-song-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 4px 0;
-            font-size: 11px;
-            color: var(--text-secondary);
-        }
-
-        .ambient-playlist-card .pl-song-item .pl-song-title {
-            flex: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
         .ambient-playlist-card .pl-actions {
             display: flex;
             gap: 6px;
@@ -873,87 +927,6 @@
             color: #080705;
         }
 
-        /* ─── NIGHT PLAYLIST CARD ─── */
-        .night-playlist-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--r);
-            padding: 12px 14px;
-            transition: border-color .15s;
-            margin-bottom: 8px;
-        }
-
-        .night-playlist-card:hover {
-            border-color: var(--gold-dim);
-        }
-
-        .night-playlist-card .pl-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 4px;
-        }
-
-        .night-playlist-card .pl-title {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--gold);
-        }
-
-        .night-playlist-card .pl-meta {
-            font-size: 9px;
-            color: var(--muted);
-            margin-top: 2px;
-        }
-
-        .night-playlist-card .pl-songs {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid var(--border);
-            display: none;
-        }
-
-        .night-playlist-card .pl-songs.open {
-            display: block;
-        }
-
-        .night-playlist-card .pl-actions {
-            display: flex;
-            gap: 6px;
-            margin-top: 8px;
-            flex-wrap: wrap;
-        }
-
-        .night-playlist-card .pl-actions .btn-sm {
-            padding: 4px 10px;
-            font-size: 10px;
-            min-height: 28px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--muted);
-            cursor: pointer;
-            transition: var(--transition);
-            font-family: 'DM Sans', sans-serif;
-        }
-
-        .night-playlist-card .pl-actions .btn-sm:hover {
-            border-color: var(--gold-dim);
-            color: var(--text);
-        }
-
-        .night-playlist-card .pl-actions .btn-sm.gold {
-            border-color: var(--gold-dim);
-            color: var(--gold);
-        }
-
-        .night-playlist-card .pl-actions .btn-sm.gold:hover {
-            background: var(--gold);
-            color: #080705;
-        }
-
-        /* ─── TOAST ─── */
         #toast {
             position: fixed;
             bottom: 24px;
@@ -975,7 +948,6 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        /* ─── OVERLAYS ─── */
         #expired-overlay {
             display: none;
             position: fixed;
@@ -1040,7 +1012,6 @@
             line-height: 1.7;
         }
 
-        /* ─── ANTI-MEZCLA MODAL ─── */
         #anti-mix-modal {
             display: none;
             position: fixed;
@@ -1118,7 +1089,6 @@
             color: var(--text);
         }
 
-        /* ─── MODAL FLOTANTE PARA REPRODUCTORES ─── */
         .player-modal-overlay {
             display: none;
             position: fixed;
@@ -1227,7 +1197,6 @@
             color: var(--text);
         }
 
-        /* ─── TOUR ─── */
         .tour-btn {
             position: fixed;
             bottom: 24px;
@@ -1273,7 +1242,6 @@
             }
         }
 
-        /* ─── TOUR OVERLAY MEJORADO ─── */
         .tour-overlay {
             display: none;
             position: fixed;
@@ -1289,9 +1257,9 @@
         .tour-highlight {
             position: absolute;
             border-radius: 12px;
-            box-shadow: 0 0 0 4px var(--gold), 
-                        0 0 0 8px rgba(212, 175, 55, 0.25),
-                        0 0 0 9999px rgba(0, 0, 0, 0.7);
+            box-shadow: 0 0 0 4px var(--gold),
+                0 0 0 8px rgba(212, 175, 55, 0.25),
+                0 0 0 9999px rgba(0, 0, 0, 0.7);
             transition: all .4s cubic-bezier(.4, 0, .2, 1);
             pointer-events: none;
             z-index: 10001;
@@ -1399,7 +1367,6 @@
             background: var(--gold);
         }
 
-        /* ─── ICONOS SVG ─── */
         .icon-youtube {
             fill: #FF0000;
         }
@@ -1413,7 +1380,6 @@
             fill: #2C9CFF;
         }
 
-        /* ─── RESPONSIVE ─── */
         @media (max-width: 420px) {
             .header .logo {
                 font-size: 20px;
@@ -1465,13 +1431,10 @@
                 font-size: 9px;
                 padding: 4px 10px;
             }
-            .ambient-playlist-card .pl-title {
+            .session-card .session-title {
                 font-size: 11px;
             }
-            .ambient-playlist-card .pl-song-item {
-                font-size: 10px;
-            }
-            .night-playlist-card .pl-title {
+            .ambient-playlist-card .pl-title {
                 font-size: 11px;
             }
             .tour-bubble {
@@ -1565,7 +1528,6 @@
         </button>
     </div>
 
-    <!-- ═══ PANEL: BUSCAR ═══ -->
     <div class="panel active" id="panel-search">
         <div class="search-wrap">
             <div class="search-box">
@@ -1591,7 +1553,6 @@
         </div>
     </div>
 
-    <!-- ═══ PANEL: COLA ═══ -->
     <div class="panel" id="panel-queue">
         <div class="queue-header">
             <div class="queue-title">Setlist en espera</div>
@@ -1605,11 +1566,10 @@
         </div>
     </div>
 
-    <!-- ═══ PANEL: HISTORIAL ═══ -->
     <div class="panel" id="panel-history">
         <div class="history-sub-nav">
             <button class="sub-chip active" data-hfilter="all" onclick="setHistoryFilter('all')">Todo</button>
-            <button class="sub-chip" data-hfilter="night" onclick="setHistoryFilter('night')">🌙 Noche</button>
+            <button class="sub-chip" data-hfilter="sessions" onclick="setHistoryFilter('sessions')">📋 Sesiones</button>
             <button class="sub-chip" data-hfilter="ambient" onclick="setHistoryFilter('ambient')">📻 Ambiente</button>
         </div>
         <div class="history-list" id="history-list">
@@ -1634,7 +1594,6 @@
         <div class="body" id="closed-message">El bar está cerrado. Escanea el QR cuando volvamos a abrir.</div>
     </div>
 
-    <!-- ─── ANTI-MEZCLA MODAL ─── -->
     <div id="anti-mix-modal">
         <span class="modal-icon">⚠️</span>
         <div class="modal-title" id="modal-title">Género diferente</div>
@@ -1650,19 +1609,16 @@
         </div>
     </div>
 
-    <!-- ─── MODAL FLOTANTE PARA REPRODUCTORES ─── -->
     <div class="player-modal-overlay" id="playerModal" onclick="closeModalOutside(event)">
         <div class="player-modal">
             <div class="modal-title" id="modal-title">Cargando...</div>
             <div class="modal-artist" id="modal-artist">Artista</div>
             <div class="modal-platforms" id="modal-platforms">
-                <!-- Los botones se generan dinámicamente -->
             </div>
             <button class="modal-close" onclick="closeModal()">Cerrar</button>
         </div>
     </div>
 
-    <!-- ─── TOUR ─── -->
     <button class="tour-btn" id="tour-btn" onclick="startTour()">
         <span class="tour-dot"></span>
         🎓 Guía
@@ -1685,7 +1641,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
-        import { getDatabase, ref, set, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
+        import { getDatabase, ref, set, onValue, update, get, push, remove } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBr4mh8aVY-SgdMKWZblKQfAA3Ky3Q2X7g",
@@ -1706,7 +1662,6 @@
 
         document.getElementById('mesa-badge').textContent = `Mesa ${mesa}`;
 
-        // ─── ICONOS SVG ───
         const ICONS = {
             youtube: `<svg viewBox="0 0 24 24" fill="#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
             spotify: `<svg viewBox="0 0 24 24" fill="#1DB954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.641 1.32.42.18.479.66.3 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.18.48.72.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.18-1.2-.18-1.38-.72-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719.9.42 1.441-.3.36-.9.48-1.44.18z"/></svg>`,
@@ -1714,7 +1669,6 @@
             deezer: `<svg viewBox="0 0 24 24" fill="#2C9CFF"><path d="M7.2 15.6h3.6v3.6H7.2v-3.6zm0-3.6h3.6v3.6H7.2V12zm0-3.6h3.6v3.6H7.2V8.4zm0-3.6h3.6v3.6H7.2V4.8zm3.6 10.8h3.6v3.6h-3.6v-3.6zm0-3.6h3.6v3.6h-3.6V12zm0-3.6h3.6v3.6h-3.6V8.4zm0-3.6h3.6v3.6h-3.6V4.8zm3.6 10.8h3.6v3.6h-3.6v-3.6zm0-3.6h3.6v3.6h-3.6V12zm0-3.6h3.6v3.6h-3.6V8.4zm0-3.6h3.6v3.6h-3.6V4.8zm3.6 10.8h3.6v3.6h-3.6v-3.6zm0-3.6h3.6v3.6h-3.6V12z"/></svg>`
         };
 
-        // ─── ANTI-MEZCLA ───
         let antiMixActive = false;
         let antiMixThreshold = 2;
         let currentGenre = 'rock';
@@ -1736,7 +1690,6 @@
             }
         });
 
-        // ─── DETECTAR GÉNERO ───
         const GENRE_KEYWORDS = {
             'rock': ['rock', 'metal', 'punk', 'grunge', 'alternative', 'indie rock', 'hard rock', 'classic rock',
                 'garage rock', 'post-rock', 'stoner rock', 'psych rock'
@@ -1795,7 +1748,6 @@
             return detected;
         }
 
-        // ─── MODAL REPRODUCTORES ───
         window.openPlayerModal = function(title, artist) {
             const modal = document.getElementById('playerModal');
             document.getElementById('modal-title').textContent = title || 'Canción';
@@ -1816,9 +1768,9 @@
 
             document.getElementById('modal-platforms').innerHTML = platforms.map(p =>
                 `<a href="${p.url}" target="_blank" class="btn-platform-modal" title="Buscar en ${p.label}">
-                    ${p.icon}
-                    <span>${p.label}</span>
-                </a>`
+                        ${p.icon}
+                        <span>${p.label}</span>
+                    </a>`
             ).join('');
 
             modal.classList.add('show');
@@ -1832,7 +1784,6 @@
             if (e.target === e.currentTarget) closeModal();
         };
 
-        // ─── VARIABLES ───
         let pendingSong = null;
 
         onValue(ref(db, 'config/maxPerMesa'), snap => { if (snap.exists()) MAX_PER_MESA = snap.val(); });
@@ -1843,7 +1794,6 @@
         let heartbeatIV = null;
         let isSessionExpired = false;
 
-        // ── HEARTBEAT ──
         function startHeartbeat() {
             if (heartbeatIV) clearInterval(heartbeatIV);
             set(ref(db, `mesas/${mesa}/lastHeartbeat`), Date.now());
@@ -1859,7 +1809,6 @@
                 heartbeatIV = null; }
         }
 
-        // ── CONTROL DE HORARIO ──
         let isSystemOpen = true;
         let closeMessage = 'El bar está cerrado. Escanea el QR cuando volvamos a abrir.';
 
@@ -1921,7 +1870,6 @@
             if (!isSessionExpired) checkSchedule();
         });
 
-        // ── RESET ACTIVITY ──
         function resetActivity() {
             clearTimeout(activityTO);
             if (!isSessionExpired && isSystemOpen) {
@@ -1962,7 +1910,6 @@
             }
         };
 
-        // ─── COLA ───
         let globalQueue = [];
         let myQueueCount = 0;
         let nowPlayingInfo = null;
@@ -1990,14 +1937,14 @@
 
             if (nowPlayingInfo && nowPlayingInfo.isAmbient) {
                 html += `
-                <div class="q-item ambient-playing">
-                    <img class="q-thumb" src="https://img.youtube.com/vi/${nowPlayingInfo.videoId}/default.jpg">
-                    <div class="q-info">
-                        <div class="now-label" style="color: var(--gold);">📻 AMBIENTE DEL BAR</div>
-                        <div class="q-title">${escHtml(nowPlayingInfo.title)}</div>
-                        <div class="q-artist">${escHtml(nowPlayingInfo.artist)}</div>
-                    </div>
-                </div>`;
+                    <div class="q-item ambient-playing">
+                        <img class="q-thumb" src="https://img.youtube.com/vi/${nowPlayingInfo.videoId}/default.jpg">
+                        <div class="q-info">
+                            <div class="now-label" style="color: var(--gold);">📻 AMBIENTE DEL BAR</div>
+                            <div class="q-title">${escHtml(nowPlayingInfo.title)}</div>
+                            <div class="q-artist">${escHtml(nowPlayingInfo.artist)}</div>
+                        </div>
+                    </div>`;
             }
 
             if (!globalQueue.length) {
@@ -2016,21 +1963,20 @@
                 const isNext = nowPlayingInfo && nowPlayingInfo.isAmbient && i === 0;
 
                 return `
-                <div class="q-item ${isPlayingClient ? 'now-playing' : ''}">
-                  <div class="q-num">${isPlayingClient ? '♪' : i + 1}</div>
-                  <img class="q-thumb" src="https://img.youtube.com/vi/${t.videoId}/default.jpg" loading="lazy">
-                  <div class="q-info">
-                    ${isPlayingClient ? '<div class="now-label">Sonando ahora</div>' : (isNext ? '<div class="now-label" style="color:var(--muted);">Siguiente en reproducirse</div>' : '')}
-                    <div class="q-title">${escHtml(t.title)}</div>
-                    <div class="q-artist">${escHtml(t.artist)} ${t.mesaId ? `· Mesa ${t.mesaId}` : ''}</div>
-                  </div>
-                </div>`;
+                    <div class="q-item ${isPlayingClient ? 'now-playing' : ''}">
+                      <div class="q-num">${isPlayingClient ? '♪' : i + 1}</div>
+                      <img class="q-thumb" src="https://img.youtube.com/vi/${t.videoId}/default.jpg" loading="lazy">
+                      <div class="q-info">
+                        ${isPlayingClient ? '<div class="now-label">Sonando ahora</div>' : (isNext ? '<div class="now-label" style="color:var(--muted);">Siguiente en reproducirse</div>' : '')}
+                        <div class="q-title">${escHtml(t.title)}</div>
+                        <div class="q-artist">${escHtml(t.artist)} ${t.mesaId ? `· Mesa ${t.mesaId}` : ''}</div>
+                      </div>
+                    </div>`;
             }).join('');
 
             list.innerHTML = html;
         }
 
-        // ─── BÚSQUEDA ───
         let allResults = [];
         let currentFilter = 'all';
         let searchTimer = null;
@@ -2160,18 +2106,17 @@
                 const btnLabel = alreadyIn ? 'En cola' : limitReached ? `Límite (${MAX_PER_MESA})` : !isSystemOpen ?
                     'Cerrado' : '+ Agregar';
                 return `
-                <div class="song-card">
-                  <img class="song-thumb" src="${item.thumb}" loading="lazy">
-                  <div class="song-info">
-                    <div class="song-title">${escHtml(item.title)} ${item.badge}</div>
-                    <div class="song-artist">${escHtml(item.artist)}</div>
-                  </div>
-                  <button class="btn-add" onclick="handleAdd('${item.videoId}','${escAttr(item.title)}','${escAttr(item.artist)}')" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
-                </div>`;
+                    <div class="song-card">
+                      <img class="song-thumb" src="${item.thumb}" loading="lazy">
+                      <div class="song-info">
+                        <div class="song-title">${escHtml(item.title)} ${item.badge}</div>
+                        <div class="song-artist">${escHtml(item.artist)}</div>
+                      </div>
+                      <button class="btn-add" onclick="handleAdd('${item.videoId}','${escAttr(item.title)}','${escAttr(item.artist)}')" ${disabled ? 'disabled' : ''}>${btnLabel}</button>
+                    </div>`;
             }).join('');
         }
 
-        // ─── MANEJAR AGREGAR CON ANTI-MEZCLA ───
         window.handleAdd = (videoId, title, artist) => {
             if (!isSystemOpen) { showToast('El bar está cerrado. No se pueden agregar canciones.'); return; }
             if (myQueueCount >= MAX_PER_MESA) { showToast(`Máximo ${MAX_PER_MESA} canciones por mesa`); return; }
@@ -2242,9 +2187,8 @@
             }
         }
 
-        // ─── HISTORIAL ───
         let historyFilter = 'all';
-        let historyData = { nights: [], ambientPlaylists: [] };
+        let historyData = { sessions: [], ambientPlaylists: [] };
 
         function formatTime(timestamp) {
             if (!timestamp) return '--:--';
@@ -2274,16 +2218,135 @@
             renderHistory();
         };
 
+        // ─── NUEVO SISTEMA DE SESIONES ───
+        async function getCurrentSession() {
+            const snap = await get(ref(db, 'config/currentSession'));
+            return snap.val();
+        }
+
+        async function getSessions() {
+            const snap = await get(ref(db, 'config/sessions'));
+            return snap.val() || {};
+        }
+
+        async function saveSongToSession(videoId, title, artist, source, mesaId, genre) {
+            if (!isSystemOpen) return;
+
+            let sessionId = await getCurrentSession();
+
+            // Si no hay sesión activa, crear una
+            if (!sessionId) {
+                sessionId = await createNewSession();
+            }
+
+            const timestamp = Date.now();
+
+            const songData = {
+                videoId,
+                title,
+                artist,
+                source: source || 'unknown',
+                playedAt: timestamp,
+                genre: genre || 'unknown'
+            };
+            if (mesaId) songData.mesaId = mesaId;
+
+            await set(ref(db, `config/sessions/${sessionId}/songs/${timestamp}`), songData);
+
+            const totalRef = ref(db, `config/sessions/${sessionId}/totalSongs`);
+            const totalSnap = await get(totalRef);
+            const total = (totalSnap.exists() ? totalSnap.val() : 0) + 1;
+            await set(totalRef, total);
+
+            // Actualizar el género actual
+            if (genre && genre !== 'unknown') {
+                const genreStatsRef = ref(db, `config/sessions/${sessionId}/genreStats/${genre}`);
+                const genreSnap = await get(genreStatsRef);
+                const genreCount = (genreSnap.exists() ? genreSnap.val() : 0) + 1;
+                await set(genreStatsRef, genreCount);
+
+                // Guardar en el historial de géneros global
+                await push(ref(db, 'config/genreHistory'), {
+                    videoId,
+                    title,
+                    artist,
+                    genre: genre,
+                    timestamp
+                });
+
+                // Actualizar género actual
+                const stats = await getGenreStats(sessionId);
+                if (stats.length > 0) {
+                    await set(ref(db, 'config/currentGenre'), stats[0].genre);
+                }
+            }
+
+            if (mesaId) {
+                const sessionsListRef = ref(db, `config/sessions/${sessionId}/sessionsList/${mesaId}`);
+                const sessionSnap = await get(sessionsListRef);
+                if (!sessionSnap.exists()) {
+                    await set(sessionsListRef, true);
+                    const sessionsRef = ref(db, `config/sessions/${sessionId}/sessions`);
+                    const sessSnap = await get(sessionsRef);
+                    const sessCount = (sessSnap.exists() ? sessSnap.val() : 0) + 1;
+                    await set(sessionsRef, sessCount);
+                }
+            }
+
+            console.log(`📝 Canción guardada en sesión ${sessionId}: ${title} - ${artist}`);
+        }
+
+        async function getGenreStats(sessionId) {
+            const snap = await get(ref(db, `config/sessions/${sessionId}/genreStats`));
+            const stats = snap.val() || {};
+            return Object.entries(stats)
+                .map(([genre, count]) => ({ genre, count }))
+                .sort((a, b) => b.count - a.count);
+        }
+
+        async function createNewSession() {
+            const sessionId = 'ses_' + Date.now();
+            const now = Date.now();
+
+            await set(ref(db, `config/sessions/${sessionId}`), {
+                startedAt: now,
+                endedAt: null,
+                totalSongs: 0,
+                sessions: 0,
+                sessionsList: {},
+                songs: {},
+                genreStats: {},
+                isActive: true
+            });
+
+            await set(ref(db, 'config/currentSession'), sessionId);
+            console.log(`📋 Nueva sesión creada: ${sessionId}`);
+            return sessionId;
+        }
+
+        async function closeSession(sessionId) {
+            if (!sessionId) return;
+            await update(ref(db, `config/sessions/${sessionId}`), {
+                endedAt: Date.now(),
+                isActive: false
+            });
+            await remove(ref(db, 'config/currentSession'));
+            console.log(`📋 Sesión cerrada: ${sessionId}`);
+        }
+
+        async function deleteSession(sessionId) {
+            if (!sessionId) return;
+            await remove(ref(db, `config/sessions/${sessionId}`));
+            console.log(`🗑 Sesión eliminada: ${sessionId}`);
+        }
+
         async function loadHistory() {
             const list = document.getElementById('history-list');
             list.innerHTML = `<div class="history-empty"><span class="icon">⏳</span>Cargando historial...</div>`;
 
             try {
-                const nightsSnap = await get(ref(db, 'config/nightHistory'));
-                const nights = nightsSnap.val() || {};
-
-                const nightVisSnap = await get(ref(db, 'config/nightHistoryVisibility'));
-                const nightVis = nightVisSnap.val() || {};
+                const sessionsSnap = await get(ref(db, 'config/sessions'));
+                const sessions = sessionsSnap.val() || {};
 
                 const ambientSnap = await get(ref(db, 'config/ambientPlaylistHistory'));
                 const ambientData = ambientSnap.val() || {};
@@ -2291,26 +2354,25 @@
                 const ambientVisSnap = await get(ref(db, 'config/ambientPlaylistVisibility'));
                 const ambientVis = ambientVisSnap.val() || {};
 
-                const nightItems = Object.entries(nights)
+                // Procesar sesiones
+                const sessionItems = Object.entries(sessions)
                     .map(([key, data]) => {
-                        const isVisible = nightVis[key] !== false;
                         const songs = data.songs ? Object.entries(data.songs)
                             .map(([k, s]) => ({ ...s, id: k }))
                             .sort((a, b) => a.playedAt - b.playedAt) : [];
                         return {
                             id: key,
-                            date: key,
-                            isVisible,
+                            isActive: data.isActive !== false,
                             songs,
                             totalSongs: data.totalSongs || songs.length,
                             startedAt: data.startedAt,
                             endedAt: data.endedAt,
                             sessions: data.sessions || 0,
+                            genreStats: data.genreStats || {},
                             stats: data.stats || {}
                         };
                     })
-                    .filter(n => n.isVisible)
-                    .sort((a, b) => new Date(b.id) - new Date(a.id));
+                    .sort((a, b) => b.startedAt - a.startedAt);
 
                 const ambientItems = Object.entries(ambientData)
                     .map(([key, data]) => {
@@ -2330,7 +2392,7 @@
                     .filter(p => p.isVisible)
                     .sort((a, b) => b.startedAt - a.startedAt);
 
-                historyData.nights = nightItems;
+                historyData.sessions = sessionItems;
                 historyData.ambientPlaylists = ambientItems;
 
                 renderHistory();
@@ -2342,28 +2404,22 @@
             }
         }
 
-        // ─── TOGGLE PARA NIGHT PLAYLIST ───
-        window.toggleNightSongs = function(id) {
-            const container = document.getElementById(`pl-night-songs-${id}`);
-            if (container) container.classList.toggle('open');
-        };
-
         function renderHistory() {
             const list = document.getElementById('history-list');
 
             if (historyFilter === 'all') {
                 let html = '';
 
-                if (historyData.nights.length) {
+                if (historyData.sessions.length) {
                     html +=
-                        `<div style="font-size:10px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:4px 0 8px;">🌙 Historial de la noche</div>`;
-                    historyData.nights.forEach(night => {
-                        html += renderNightItem(night);
+                        `<div style="font-size:10px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:4px 0 8px;">📋 Sesiones de música</div>`;
+                    historyData.sessions.forEach(session => {
+                        html += renderSessionItem(session);
                     });
                 }
 
                 if (historyData.ambientPlaylists.length) {
-                    if (historyData.nights.length) {
+                    if (historyData.sessions.length) {
                         html +=
                             `<div style="font-size:10px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:16px 0 8px;">📻 Playlists de ambiente</div>`;
                     }
@@ -2372,19 +2428,19 @@
                     });
                 }
 
-                if (!historyData.nights.length && !historyData.ambientPlaylists.length) {
+                if (!historyData.sessions.length && !historyData.ambientPlaylists.length) {
                     html =
                         `<div class="history-empty"><span class="icon">📜</span>No hay historial disponible.<br>Las canciones que suenen aparecerán aquí.</div>`;
                 }
 
                 list.innerHTML = html;
 
-            } else if (historyFilter === 'night') {
-                if (historyData.nights.length) {
-                    list.innerHTML = historyData.nights.map(n => renderNightItem(n)).join('');
+            } else if (historyFilter === 'sessions') {
+                if (historyData.sessions.length) {
+                    list.innerHTML = historyData.sessions.map(s => renderSessionItem(s)).join('');
                 } else {
                     list.innerHTML =
-                        `<div class="history-empty"><span class="icon">🌙</span>No hay historial de la noche disponible.</div>`;
+                        `<div class="history-empty"><span class="icon">📋</span>No hay sesiones de música disponibles.</div>`;
                 }
 
             } else if (historyFilter === 'ambient') {
@@ -2397,94 +2453,136 @@
             }
         }
 
-        function renderNightItem(night) {
-            const songsHtml = night.songs.map(song => `
-                <div class="history-item" style="margin-bottom:2px;">
-                    <img class="h-thumb" src="https://img.youtube.com/vi/${song.videoId}/default.jpg" loading="lazy">
-                    <div class="h-info">
-                        <div class="h-title">${escHtml(song.title)}</div>
-                        <div class="h-artist">${escHtml(song.artist)}</div>
-                    </div>
-                    <div class="h-meta">
-                        <span class="h-source ${getSourceClass(song.source)}">${getSourceLabel(song.source)}</span>
-                        <span class="h-time">${formatTime(song.playedAt)}</span>
-                    </div>
-                    <div class="h-actions">
-                        <button class="btn-platform" onclick="openPlayerModal('${escHtml(song.title)}', '${escHtml(song.artist)}')" title="Buscar en reproductores">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
-                                <circle cx="12" cy="12" r="10"/>
-                                <path d="M2 12h20"/>
-                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                            </svg>
-                        </button>
-                        <button class="btn-add small" onclick="addFromHistory('${song.videoId}','${escAttr(song.title)}','${escAttr(song.artist)}')" ${myQueueCount >= MAX_PER_MESA ? 'disabled' : ''}>+</button>
-                    </div>
-                </div>
-            `).join('');
+        function renderSessionItem(session) {
+            const isActive = session.isActive;
 
-            const isActive = night.endedAt === null || night.endedAt === undefined;
+            const songsHtml = session.songs.map(song => `
+                    <div class="history-item" style="margin-bottom:2px;">
+                        <img class="h-thumb" src="https://img.youtube.com/vi/${song.videoId}/default.jpg" loading="lazy">
+                        <div class="h-info">
+                            <div class="h-title">${escHtml(song.title)}</div>
+                            <div class="h-artist">${escHtml(song.artist)}</div>
+                        </div>
+                        <div class="h-meta">
+                            <span class="h-source ${getSourceClass(song.source)}">${getSourceLabel(song.source)}</span>
+                            <span class="h-time">${formatTime(song.playedAt)}</span>
+                        </div>
+                        <div class="h-actions">
+                            <button class="btn-platform" onclick="openPlayerModal('${escHtml(song.title)}', '${escHtml(song.artist)}')" title="Buscar en reproductores">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M2 12h20"/>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                </svg>
+                            </button>
+                            <button class="btn-add small" onclick="addFromHistory('${song.videoId}','${escAttr(song.title)}','${escAttr(song.artist)}')" ${myQueueCount >= MAX_PER_MESA ? 'disabled' : ''}>+</button>
+                        </div>
+                    </div>
+                `).join('');
+
+            const dateLabel = formatDate(session.startedAt);
+            const startTime = formatTime(session.startedAt);
+            const endTime = session.endedAt ? formatTime(session.endedAt) : 'Actual';
+
+            // Obtener top géneros
+            const genreNames = {
+                'rock': '🎸 Rock',
+                'pop': '🎤 Pop',
+                'metal': '🤘 Metal',
+                'jazz': '🎷 Jazz',
+                'electronic': '🪩 Electrónica',
+                'reggae': '🌴 Reggae',
+                'hiphop': '🎧 Hip-Hop',
+                'indie': '🎸 Indie',
+                'classical': '🎻 Clásica',
+                'latin': '💃 Latina',
+                'country': '🤠 Country',
+                'ambient': '🌙 Ambient',
+                'unknown': '❓ Desconocido'
+            };
+
+            const topGenres = Object.entries(session.genreStats || {})
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([genre]) => genreNames[genre] || genre)
+                .join(', ');
 
             return `
-                <div class="night-playlist-card" id="night-card-${night.id}">
-                    <div class="pl-header">
-                        <span class="pl-title">🌙 ${formatDate(night.startedAt)}</span>
-                        <span style="font-size:9px;color:var(--muted);">${night.totalSongs} canciones ${isActive ? '· 🔴 Activa' : ''}</span>
+                    <div class="session-card" id="session-card-${session.id}">
+                        <div class="session-header">
+                            <span class="session-title">📋 ${dateLabel}</span>
+                            <span style="font-size:9px;color:var(--muted);">${session.totalSongs} canciones ${isActive ? '· 🔴 Activa' : '· ✅ Finalizada'}</span>
+                        </div>
+                        <div class="session-meta">
+                            🕐 ${startTime} → ${endTime}
+                            ${session.sessions ? `· 🪑 ${session.sessions} sesiones` : ''}
+                            ${topGenres ? `· 🎵 ${topGenres}` : ''}
+                        </div>
+                        <div class="session-actions">
+                            <button class="btn-sm gold" onclick="toggleSessionSongs('${session.id}')">📋 Ver canciones</button>
+                            ${!isActive ? `<button class="btn-sm red" onclick="deleteSession('${session.id}')">🗑 Eliminar</button>` : ''}
+                        </div>
+                        <div class="session-songs" id="session-songs-${session.id}">
+                            ${songsHtml}
+                        </div>
                     </div>
-                    <div class="pl-meta">
-                        🕐 ${formatTime(night.startedAt)} → ${isActive ? 'Actual' : formatTime(night.endedAt)}
-                        ${night.sessions ? `· 🪑 ${night.sessions} sesiones` : ''}
-                    </div>
-                    <div class="pl-actions">
-                        <button class="btn-sm gold" onclick="toggleNightSongs('${night.id}')">📋 Ver canciones</button>
-                    </div>
-                    <div class="pl-songs" id="pl-night-songs-${night.id}">
-                        ${songsHtml}
-                    </div>
-                </div>
-            `;
+                `;
         }
+
+        window.toggleSessionSongs = function(id) {
+            const container = document.getElementById(`session-songs-${id}`);
+            if (container) container.classList.toggle('open');
+        };
+
+        window.deleteSession = async function(id) {
+            if (confirm(`¿Eliminar la sesión ${id} por completo?`)) {
+                await deleteSession(id);
+                showToast('🗑 Sesión eliminada');
+                loadHistory();
+            }
+        };
 
         function renderAmbientPlaylistItem(pl) {
             const songsHtml = pl.songs.map((song, idx) => `
-                <div class="history-item" style="padding:4px 8px;margin-bottom:2px;">
-                    <span style="font-size:9px;color:var(--muted);min-width:20px;">${idx + 1}.</span>
-                    <div class="h-info">
-                        <div class="h-title" style="font-size:11px;">${escHtml(song.title || song.videoId)}</div>
-                        ${song.artist ? `<div class="h-artist" style="font-size:9px;">${escHtml(song.artist)}</div>` : ''}
+                    <div class="history-item" style="padding:4px 8px;margin-bottom:2px;">
+                        <span style="font-size:9px;color:var(--muted);min-width:20px;">${idx + 1}.</span>
+                        <div class="h-info">
+                            <div class="h-title" style="font-size:11px;">${escHtml(song.title || song.videoId)}</div>
+                            ${song.artist ? `<div class="h-artist" style="font-size:9px;">${escHtml(song.artist)}</div>` : ''}
+                        </div>
+                        <div class="h-actions">
+                            <button class="btn-platform" onclick="openPlayerModal('${escHtml(song.title || song.videoId)}', '${escHtml(song.artist || '')}')" title="Buscar en reproductores">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M2 12h20"/>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                </svg>
+                            </button>
+                            <button class="btn-add small" onclick="addFromHistory('${song.videoId}','${escAttr(song.title || song.videoId)}','${escAttr(song.artist || '')}')" ${myQueueCount >= MAX_PER_MESA ? 'disabled' : ''}>+</button>
+                        </div>
                     </div>
-                    <div class="h-actions">
-                        <button class="btn-platform" onclick="openPlayerModal('${escHtml(song.title || song.videoId)}', '${escHtml(song.artist || '')}')" title="Buscar en reproductores">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;">
-                                <circle cx="12" cy="12" r="10"/>
-                                <path d="M2 12h20"/>
-                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                            </svg>
-                        </button>
-                        <button class="btn-add small" onclick="addFromHistory('${song.videoId}','${escAttr(song.title || song.videoId)}','${escAttr(song.artist || '')}')" ${myQueueCount >= MAX_PER_MESA ? 'disabled' : ''}>+</button>
-                    </div>
-                </div>
-            `).join('');
+                `).join('');
 
             const isActive = pl.endedAt === null || pl.endedAt === undefined;
 
             return `
-                <div class="ambient-playlist-card">
-                    <div class="pl-header">
-                        <span class="pl-title">📻 ${escHtml(pl.title)}</span>
-                        <span style="font-size:9px;color:var(--muted);">${pl.songCount} canciones ${isActive ? '· 🔴 Activa' : ''}</span>
+                    <div class="ambient-playlist-card">
+                        <div class="pl-header">
+                            <span class="pl-title">📻 ${escHtml(pl.title)}</span>
+                            <span style="font-size:9px;color:var(--muted);">${pl.songCount} canciones ${isActive ? '· 🔴 Activa' : ''}</span>
+                        </div>
+                        <div class="pl-meta">
+                            🕐 ${formatTime(pl.startedAt)} ${isActive ? '· Actual' : `→ ${formatTime(pl.endedAt)}`}
+                        </div>
+                        <div class="pl-actions">
+                            <button class="btn-sm gold" onclick="togglePlaylistSongs('${pl.id}')">📋 Ver canciones</button>
+                            ${pl.playlistId ? `<button class="btn-sm" onclick="window.open('https://www.youtube.com/playlist?list=${pl.playlistId}', '_blank')">▶ YouTube</button>` : ''}
+                        </div>
+                        <div class="pl-songs" id="pl-songs-${pl.id}">
+                            ${songsHtml}
+                        </div>
                     </div>
-                    <div class="pl-meta">
-                        🕐 ${formatTime(pl.startedAt)} ${isActive ? '· Actual' : `→ ${formatTime(pl.endedAt)}`}
-                    </div>
-                    <div class="pl-actions">
-                        <button class="btn-sm gold" onclick="togglePlaylistSongs('${pl.id}')">📋 Ver canciones</button>
-                        ${pl.playlistId ? `<button class="btn-sm" onclick="window.open('https://www.youtube.com/playlist?list=${pl.playlistId}', '_blank')">▶ YouTube</button>` : ''}
-                    </div>
-                    <div class="pl-songs" id="pl-songs-${pl.id}">
-                        ${songsHtml}
-                    </div>
-                </div>
-            `;
+                `;
         }
 
         window.togglePlaylistSongs = function(id) {
@@ -2492,7 +2590,6 @@
             if (container) container.classList.toggle('open');
         };
 
-        // ─── AGREGAR DESDE HISTORIAL ───
         window.addFromHistory = async (videoId, title, artist) => {
             if (!isSystemOpen) { showToast('El bar está cerrado. No se pueden agregar canciones.'); return; }
             if (myQueueCount >= MAX_PER_MESA) { showToast(`Máximo ${MAX_PER_MESA} canciones por mesa`); return; }
@@ -2513,7 +2610,6 @@
             }
         };
 
-        // ─── TOAST ───
         function showToast(msg) {
             const t = document.getElementById('toast');
             t.textContent = msg;
@@ -2540,7 +2636,6 @@
         let currentTourStep = 0;
         let isTourActive = false;
 
-        // Marcar tabs con atributo data-tab
         document.querySelectorAll('.tab').forEach(t => {
             const id = t.id;
             if (id === 'tab-search') t.dataset.tab = 'search';
@@ -2564,7 +2659,6 @@
             const step = tourSteps[index];
             if (!step) return;
 
-            // Cambiar al panel correcto si es necesario
             if (step.selector.includes('tab')) {
                 const tabId = step.selector.replace('.tab[data-tab="', '').replace('"]', '');
                 switchTab(tabId);
@@ -2573,7 +2667,6 @@
             setTimeout(() => {
                 let element = document.querySelector(step.selector);
                 if (!element) {
-                    // Fallback para selectores específicos
                     if (step.selector === '.song-card') {
                         element = document.querySelector('.song-card');
                     }
@@ -2584,7 +2677,6 @@
                         element = document.querySelector('#panel-history .history-list');
                     }
                     if (!element) {
-                        // Intentar con el panel activo
                         const panel = document.querySelector('.panel.active');
                         if (panel) element = panel;
                     }
@@ -2592,7 +2684,6 @@
                 if (element) {
                     highlightElement(element, step, index);
                 } else {
-                    // Si no se encuentra, mostrar en el centro
                     const highlight = document.getElementById('tour-highlight');
                     highlight.style.display = 'none';
                     const bubble = document.getElementById('tour-bubble');
@@ -2601,16 +2692,16 @@
                     bubble.style.top = '50%';
                     bubble.style.transform = 'translateY(-50%)';
                     bubble.style.width = bubbleWidth + 'px';
-                    
+
                     document.getElementById('tour-step').textContent = `Paso ${index + 1} de ${tourSteps.length}`;
                     document.getElementById('tour-title').textContent = step.title;
                     document.getElementById('tour-desc').textContent = step.desc;
-                    
+
                     const progress = document.getElementById('tour-progress');
                     progress.innerHTML = tourSteps.map((_, i) =>
                         `<span class="dot ${i <= index ? 'active' : ''}"></span>`
                     ).join('');
-                    
+
                     document.getElementById('tour-prev').style.display = index > 0 ? 'inline-block' : 'none';
                     document.getElementById('tour-next').textContent = index < tourSteps.length - 1 ? 'Siguiente' : 'Finalizar';
                 }

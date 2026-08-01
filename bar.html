@@ -487,7 +487,6 @@
             line-height: 2.2;
         }
 
-        /* ─── EXTERNAL OVERLAY ─── */
         #external-overlay {
             display: none;
             position: absolute;
@@ -530,7 +529,6 @@
             margin-top: 8px;
         }
 
-        /* ─── SISTEMA CERRADO OVERLAY ─── */
         #closed-overlay {
             display: none;
             position: absolute;
@@ -573,7 +571,6 @@
             margin-top: 8px;
         }
 
-        /* ─── ANTI-MEZCLA ALERT ─── */
         #anti-mix-alert {
             display: none;
             position: absolute;
@@ -766,7 +763,6 @@
                 <div class="idle-sub">Escanea el QR y elige una canción</div>
             </div>
 
-            <!-- ─── SISTEMA CERRADO OVERLAY ─── -->
             <div id="closed-overlay">
                 <span class="closed-icon">🔒</span>
                 <div class="closed-title">Sistema cerrado</div>
@@ -774,7 +770,6 @@
                 <div class="closed-brand">Hendrix · Modo descanso</div>
             </div>
 
-            <!-- ─── EXTERNAL OVERLAY ─── -->
             <div id="external-overlay">
                 <span class="ext-icon">🔊</span>
                 <div class="ext-title">Fuente externa activa</div>
@@ -782,7 +777,6 @@
                 <div class="ext-brand">Hendrix · Modo pausa</div>
             </div>
 
-            <!-- ─── ANTI-MEZCLA ALERT ─── -->
             <div id="anti-mix-alert">
                 <span class="alert-icon">⚠️</span>
                 <div class="alert-title" id="alert-title">Género diferente detectado</div>
@@ -835,16 +829,13 @@
         let externalSourceActive = false;
         let wasPlayingBeforeExternal = false;
 
-        // ── SISTEMA CERRADO ──
         let isSystemOpen = true;
         let wasPlayingBeforeClose = false;
 
-        // ── AMBIENTE INTELIGENTE ──
         let ambientScheduleActive = false;
         let ambientScheduleSlots = {};
         let lastAmbientGenre = null;
 
-        // ── ANTI-MEZCLA ──
         let antiMixActive = false;
         let antiMixThreshold = 2;
 
@@ -861,12 +852,10 @@
         let isGenreModePlaying = false;
         let genreQueue = [];
 
-        let currentNight = null;
-        let currentAmbientPlaylistId = null;
-        let ambientPlaylistStartedAt = null;
-
-        // ── ALERTA ANTI-MEZCLA ──
         let antiMixAlertTimer = null;
+
+        // ─── VARIABLE PARA CONTROL DE ADMIN ───
+        let lastPlayerActionKey = '';
 
         const layout = document.getElementById('layout');
         const playerPanel = document.getElementById('player-panel');
@@ -888,26 +877,11 @@
 
         window.onYouTubeIframeAPIReady = () => {};
 
-        // ─── UTILS ───
-        function getTodayKey() {
-            const now = new Date();
-            return now.getFullYear() + '-' +
-                String(now.getMonth() + 1).padStart(2, '0') + '-' +
-                String(now.getDate()).padStart(2, '0');
-        }
-
-        function formatTime(timestamp) {
-            if (!timestamp) return '--:--';
-            const d = new Date(timestamp);
-            return d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
-        }
-
         function getCurrentTimeInMinutes() {
             const now = new Date();
             return now.getHours() * 60 + now.getMinutes();
         }
 
-        // ─── DETECTAR GÉNERO ───
         const GENRE_KEYWORDS = {
             'rock': ['rock', 'metal', 'punk', 'grunge', 'alternative', 'indie rock', 'hard rock', 'classic rock', 'garage rock', 'post-rock', 'stoner rock', 'psych rock'],
             'pop': ['pop', 'dance', 'electronic', 'house', 'techno', 'edm', 'synthpop', 'k-pop', 'j-pop', 'disco', 'funk'],
@@ -943,7 +917,6 @@
             return detected;
         }
 
-        // ─── AMBIENTE INTELIGENTE: OBTENER GÉNERO POR HORA ───
         function getGenreByTime() {
             if (!ambientScheduleActive || !Object.keys(ambientScheduleSlots).length) return null;
 
@@ -953,7 +926,6 @@
                 const startMinutes = slot.startHour * 60 + slot.startMinute;
                 let endMinutes = slot.endHour * 60 + slot.endMinute;
 
-                // Si la franja cruza la medianoche (ej: 23:00 → 03:00)
                 if (endMinutes <= startMinutes) endMinutes += 1440;
 
                 let adjustedCurrent = currentMinutes;
@@ -969,50 +941,42 @@
             return null;
         }
 
-        // ─── HISTORIAL ───
-        async function checkNewNight() {
-            const today = getTodayKey();
-            const snap = await get(ref(db, 'config/currentNight'));
-            const stored = snap.val();
-
-            if (!stored || stored !== today) {
-                if (stored) {
-                    const prevSnap = await get(ref(db, `config/nightHistory/${stored}`));
-                    if (prevSnap.exists()) {
-                        await update(ref(db, `config/nightHistory/${stored}`), {
-                            endedAt: Date.now()
-                        });
-                    }
-                }
-
-                await set(ref(db, `config/nightHistory/${today}`), {
-                    startedAt: Date.now(),
-                    endedAt: null,
-                    totalSongs: 0,
-                    sessions: 0,
-                    sessionsList: {},
-                    songs: {},
-                    stats: {
-                        topGenres: {},
-                        topSongs: {},
-                        peakHour: null
-                    }
-                });
-                await set(ref(db, 'config/currentNight'), today);
-                currentNight = today;
-                console.log(`📅 Nueva noche iniciada: ${today}`);
-                return today;
-            }
-            currentNight = stored;
-            return stored;
+        // ─── SESIONES ───
+        async function getCurrentSession() {
+            const snap = await get(ref(db, 'config/currentSession'));
+            return snap.val();
         }
 
-        async function saveNightSong(videoId, title, artist, source, mesaId, genre) {
+        async function createNewSession() {
+            const sessionId = 'ses_' + Date.now();
+            const now = Date.now();
+
+            await set(ref(db, `config/sessions/${sessionId}`), {
+                startedAt: now,
+                endedAt: null,
+                totalSongs: 0,
+                sessions: 0,
+                sessionsList: {},
+                songs: {},
+                genreStats: {},
+                isActive: true
+            });
+
+            await set(ref(db, 'config/currentSession'), sessionId);
+            console.log(`📋 Nueva sesión creada: ${sessionId}`);
+            return sessionId;
+        }
+
+        async function saveSongToSession(videoId, title, artist, source, mesaId, genre) {
             if (!isSystemOpen) return;
 
-            const night = await checkNewNight();
+            let sessionId = await getCurrentSession();
+
+            if (!sessionId) {
+                sessionId = await createNewSession();
+            }
+
             const timestamp = Date.now();
-            const hour = new Date(timestamp).getHours();
 
             const songData = {
                 videoId,
@@ -1024,53 +988,61 @@
             };
             if (mesaId) songData.mesaId = mesaId;
 
-            await set(ref(db, `config/nightHistory/${night}/songs/${timestamp}`), songData);
+            await set(ref(db, `config/sessions/${sessionId}/songs/${timestamp}`), songData);
 
-            const totalRef = ref(db, `config/nightHistory/${night}/totalSongs`);
+            const totalRef = ref(db, `config/sessions/${sessionId}/totalSongs`);
             const totalSnap = await get(totalRef);
             const total = (totalSnap.exists() ? totalSnap.val() : 0) + 1;
             await set(totalRef, total);
 
-            const peakRef = ref(db, `config/nightHistory/${night}/stats/peakHour`);
-            const peakSnap = await get(peakRef);
-            const currentPeak = peakSnap.exists() ? peakSnap.val() : null;
-            if (currentPeak === null || hour > currentPeak) {
-                await set(peakRef, hour);
-            }
-
-            const topSongsRef = ref(db, `config/nightHistory/${night}/stats/topSongs/${videoId}`);
-            const topSnap = await get(topSongsRef);
-            const count = (topSnap.exists() ? topSnap.val() : 0) + 1;
-            await set(topSongsRef, count);
-
             if (genre && genre !== 'unknown') {
-                const topGenreRef = ref(db, `config/nightHistory/${night}/stats/topGenres/${genre}`);
-                const genreSnap = await get(topGenreRef);
+                const genreStatsRef = ref(db, `config/sessions/${sessionId}/genreStats/${genre}`);
+                const genreSnap = await get(genreStatsRef);
                 const genreCount = (genreSnap.exists() ? genreSnap.val() : 0) + 1;
-                await set(topGenreRef, genreCount);
+                await set(genreStatsRef, genreCount);
+
+                await push(ref(db, 'config/genreHistory'), {
+                    videoId,
+                    title,
+                    artist,
+                    genre: genre,
+                    timestamp
+                });
+
+                const stats = await getGenreStats(sessionId);
+                if (stats.length > 0) {
+                    await set(ref(db, 'config/currentGenre'), stats[0].genre);
+                }
             }
 
             if (mesaId) {
-                const sessionsListRef = ref(db, `config/nightHistory/${night}/sessionsList/${mesaId}`);
+                const sessionsListRef = ref(db, `config/sessions/${sessionId}/sessionsList/${mesaId}`);
                 const sessionSnap = await get(sessionsListRef);
                 if (!sessionSnap.exists()) {
                     await set(sessionsListRef, true);
-                    const sessionsRef = ref(db, `config/nightHistory/${night}/sessions`);
+                    const sessionsRef = ref(db, `config/sessions/${sessionId}/sessions`);
                     const sessSnap = await get(sessionsRef);
                     const sessCount = (sessSnap.exists() ? sessSnap.val() : 0) + 1;
                     await set(sessionsRef, sessCount);
                 }
             }
 
-            console.log(`📝 Canción guardada en historial: ${title} - ${artist} (${source})`);
+            console.log(`📝 Canción guardada en sesión ${sessionId}: ${title} - ${artist}`);
         }
 
-        // ─── PLAYLIST DE AMBIENTE ───
+        async function getGenreStats(sessionId) {
+            const snap = await get(ref(db, `config/sessions/${sessionId}/genreStats`));
+            const stats = snap.val() || {};
+            return Object.entries(stats)
+                .map(([genre, count]) => ({ genre, count }))
+                .sort((a, b) => b.count - a.count);
+        }
+
+        // ─── AMBIENTE ───
         async function saveAmbientPlaylist(playlistId, playlistTitle, songsWithDetails) {
             if (!playlistId) return;
 
             const timestamp = Date.now();
-            const songs = songsWithDetails.map(s => s.videoId);
 
             const historySnap = await get(ref(db, 'config/ambientPlaylistHistory'));
             const history = historySnap.exists() ? historySnap.val() : {};
@@ -1085,8 +1057,8 @@
             const entryData = {
                 playlistId,
                 playlistTitle: playlistTitle || 'Playlist sin nombre',
-                songCount: songs.length,
-                songs: songs,
+                songCount: songsWithDetails.length,
+                songs: songsWithDetails.map(s => s.videoId),
                 songsDetails: songsWithDetails,
                 startedAt: timestamp,
                 updatedAt: timestamp
@@ -1094,17 +1066,15 @@
 
             if (existingKey) {
                 await update(ref(db, `config/ambientPlaylistHistory/${existingKey}`), entryData);
-                console.log(`📻 Playlist de ambiente actualizada: ${playlistTitle}`);
             } else {
                 await push(ref(db, 'config/ambientPlaylistHistory'), { ...entryData, endedAt: null, isActive: true });
-                console.log(`📻 Nueva playlist de ambiente guardada: ${playlistTitle}`);
             }
 
             await set(ref(db, 'config/ambientPlaylist'), {
                 playlistId,
                 playlistTitle: playlistTitle || 'Playlist sin nombre',
-                songCount: songs.length,
-                songs: songs,
+                songCount: songsWithDetails.length,
+                songs: songsWithDetails.map(s => s.videoId),
                 songsDetails: songsWithDetails,
                 startedAt: timestamp,
                 updatedAt: timestamp
@@ -1122,7 +1092,6 @@
                         endedAt: Date.now(),
                         isActive: false
                     });
-                    console.log(`📻 Playlist de ambiente cerrada: ${value.playlistTitle}`);
                     break;
                 }
             }
@@ -1131,14 +1100,13 @@
         // ─── GÉNERO ───
         async function saveGenreHistory(videoId, title, artist, genre) {
             const timestamp = Date.now();
-            const entry = {
+            await push(ref(db, 'config/genreHistory'), {
                 videoId,
                 title,
                 artist,
                 genre: genre || 'unknown',
                 timestamp
-            };
-            await push(ref(db, 'config/genreHistory'), entry);
+            });
 
             const statsRef = ref(db, 'config/genreStats');
             const snap = await get(statsRef);
@@ -1154,8 +1122,6 @@
             if (sorted.length > 0) {
                 await set(ref(db, 'config/currentGenre'), sorted[0][0]);
             }
-
-            console.log(`🎵 Género guardado: ${genre || 'unknown'} para ${title}`);
         }
 
         // ─── BUSCAR CANCIÓN POR GÉNERO ───
@@ -1205,22 +1171,17 @@
             }
         }
 
-        // ─── REPRODUCIR POR GÉNERO (Auto DJ) ───
+        // ─── REPRODUCIR POR GÉNERO ───
         async function playNextByGenre(useForcedGenre = false) {
             if (!isSystemOpen) return false;
 
-            // Si hay cola, no hacer nada
             if (queue.length > 0) return false;
 
-            // Determinar qué género usar
             let genreToUse = null;
 
-            // 1. Forzado por admin
             if (forcedGenre) {
                 genreToUse = forcedGenre;
-            }
-            // 2. Ambiente inteligente por horario
-            else if (ambientScheduleActive) {
+            } else if (ambientScheduleActive) {
                 const timeGenre = getGenreByTime();
                 if (timeGenre) {
                     genreToUse = timeGenre;
@@ -1229,16 +1190,13 @@
                         console.log(`🕐 Cambio de género por horario: ${timeGenre}`);
                     }
                 }
-            }
-            // 3. Género más popular de la noche
-            else {
+            } else {
                 const snap = await get(ref(db, 'config/currentGenre'));
                 genreToUse = snap.val() || 'rock';
             }
 
             if (!genreToUse) return false;
 
-            // Si hay cola de género, usar la siguiente
             if (genreQueue.length > 0) {
                 const next = genreQueue.shift();
                 if (next && next.videoId) {
@@ -1263,6 +1221,7 @@
 
                 const detectedGenre = detectGenre(song.title, song.artist);
                 await saveGenreHistory(song.videoId, song.title, song.artist, detectedGenre);
+                await saveSongToSession(song.videoId, song.title, song.artist, 'genre', null, detectedGenre);
 
                 updateUI(song.title, song.artist, false, song.videoId);
                 return true;
@@ -1271,7 +1230,6 @@
             return false;
         }
 
-        // ─── MOSTRAR ALERTA ANTI-MEZCLA ───
         function showAntiMixAlert(title, artist, songGenre, currentGenre) {
             const genreNames = {
                 'rock': '🎸 Rock',
@@ -1302,7 +1260,6 @@
             }, 5000);
         }
 
-        // ─── TOAST ADMIN ───
         function showToastAdmin(msg) {
             const title = document.getElementById('b-title');
             const artist = document.getElementById('b-artist');
@@ -1320,7 +1277,6 @@
             }, 2500);
         }
 
-        // ─── DETECTAR LYRICS ───
         function hasLyrics(title) {
             if (!title) return false;
             const lower = title.toLowerCase();
@@ -1368,6 +1324,11 @@
             } catch (e) {}
         }
 
+        // ─── FUNCIÓN PARA MOSTRAR MENSAJE DE ADMIN EN EL BANNER ───
+        function showAdminBanner(msg) {
+            showToastAdmin(msg);
+        }
+
         // ─── INICIAR YT ───
         function initYT() {
             player = new YT.Player('yt-player', {
@@ -1394,7 +1355,9 @@
                         get(ref(db, 'config/playedSongs')).then(snap => {
                             if (snap.exists()) playedSongs = snap.val();
                         });
-                        checkNewNight();
+                        getCurrentSession().then(session => {
+                            if (!session) createNewSession();
+                        });
                         evaluateState();
                         startProgressLoop();
                     },
@@ -1413,7 +1376,6 @@
             });
         }
 
-        // ─── CARGAR PLAYLIST ───
         async function loadAmbientPlaylist(playlistId) {
             if (!playlistId) { ambientVideos = [];
                 ambientVideosDetails = []; return; }
@@ -1454,14 +1416,7 @@
                     [ambientShuffled[i], ambientShuffled[j]] = [ambientShuffled[j], ambientShuffled[i]];
                 }
 
-                if (playlistId !== currentAmbientPlaylistId) {
-                    if (currentAmbientPlaylistId) {
-                        await closeAmbientPlaylist(currentAmbientPlaylistId);
-                    }
-                    await saveAmbientPlaylist(playlistId, playlistTitle, allDetails);
-                    currentAmbientPlaylistId = playlistId;
-                    ambientPlaylistStartedAt = Date.now();
-                }
+                await saveAmbientPlaylist(playlistId, playlistTitle, allDetails);
 
                 console.log(`Ambiente cargado: ${ambientVideos.length} videos`);
             } catch (e) {
@@ -1498,22 +1453,18 @@
                 return;
             }
 
-            // Prioridad: 1. Modo género (Auto DJ) 2. Ambiente inteligente 3. Playlist fija
             if (genreModeActive) {
                 playNextByGenre();
                 return;
             }
 
-            // Ambiente inteligente por horario (si está activo y no hay otro modo)
             if (ambientScheduleActive) {
                 const timeGenre = getGenreByTime();
                 if (timeGenre && timeGenre !== lastAmbientGenre) {
                     lastAmbientGenre = timeGenre;
-                    // Cambiar a modo género con el género por horario
                     playNextByGenre();
                     return;
                 }
-                // Si ya estamos en el género correcto, seguir con la playlist
             }
 
             const vid = getNextAmbientVideo();
@@ -1531,7 +1482,7 @@
             }
         }
 
-        // ─── FIREBASE ───
+        // ─── INICIALIZAR FIREBASE ───
         function initFirebase() {
             // ─── ESTADO DEL SISTEMA ───
             onValue(ref(db, 'config/horario/sistemaAbierto'), snap => {
@@ -1563,6 +1514,9 @@
                         if (player) evaluateState();
                     }
                     updatePlayerState(player ? player.getPlayerState() : -1);
+                    getCurrentSession().then(session => {
+                        if (!session) createNewSession();
+                    });
                 }
             });
 
@@ -1607,8 +1561,6 @@
                 if (data) {
                     ambientScheduleActive = data.enabled === true;
                     ambientScheduleSlots = data.slots || {};
-                    console.log(`🤖 Ambiente inteligente: ${ambientScheduleActive ? 'ACTIVO' : 'INACTIVO'}, ${Object.keys(ambientScheduleSlots).length} franjas`);
-                    // Si se activa y no hay cola, evaluar
                     if (ambientScheduleActive && isSystemOpen && !queue.length && !isPlayingAmbient && !isGenreModePlaying) {
                         playNextAmbient();
                     }
@@ -1624,7 +1576,6 @@
                 if (data) {
                     antiMixActive = data.enabled === true;
                     antiMixThreshold = data.threshold || 2;
-                    console.log(`🛡️ Anti-mezcla: ${antiMixActive ? 'ACTIVO' : 'INACTIVO'}, Tolerancia: ${antiMixThreshold}`);
                 } else {
                     antiMixActive = false;
                     antiMixThreshold = 2;
@@ -1634,7 +1585,6 @@
             // ─── MODO GÉNERO ───
             onValue(ref(db, 'config/genreMode'), snap => {
                 genreModeActive = snap.val() === true;
-                console.log(`🧠 Modo género: ${genreModeActive ? 'ACTIVO' : 'INACTIVO'}`);
                 if (genreModeActive && isSystemOpen && !queue.length && !isPlayingAmbient && !isGenreModePlaying) {
                     playNextByGenre();
                 }
@@ -1647,7 +1597,6 @@
             // ─── GÉNERO FORZADO ───
             onValue(ref(db, 'config/forcedGenre'), snap => {
                 forcedGenre = snap.val() || null;
-                console.log(`🎯 Género forzado: ${forcedGenre || 'ninguno'}`);
                 if (forcedGenre && isSystemOpen && !queue.length && !isPlayingAmbient && !isGenreModePlaying) {
                     playNextByGenre();
                 }
@@ -1670,51 +1619,71 @@
                 }
             });
 
-            // ─── CONTROL ADMIN ───
+            // ─── CONTROL ADMIN (PLAYER CONTROL) ───
             onValue(ref(db, 'playerControl'), snap => {
-                if (!isSystemOpen) {
-                    showToastAdmin('⛔ Sistema cerrado');
-                    return;
-                }
                 const control = snap.val();
                 if (!control) return;
+
                 const { action, timestamp } = control;
+                const actionKey = `${action}_${timestamp}`;
 
-                const lastExecuted = localStorage.getItem('lastPlayerAction');
-                if (lastExecuted === `${action}_${timestamp}`) return;
-                localStorage.setItem('lastPlayerAction', `${action}_${timestamp}`);
+                // Evitar ejecutar la misma acción dos veces
+                if (lastPlayerActionKey === actionKey) return;
+                lastPlayerActionKey = actionKey;
 
-                if (!player || !isReady) return;
+                if (!isSystemOpen) {
+                    showAdminBanner('⛔ Sistema cerrado');
+                    return;
+                }
+
+                if (!player || !isReady) {
+                    showAdminBanner('⏳ Reproductor no listo');
+                    return;
+                }
+
+                console.log(`🎛️ Control admin recibido: ${action}`);
 
                 switch (action) {
                     case 'playpause':
                         const state = player.getPlayerState();
                         if (state === 1 || state === 3) {
                             player.pauseVideo();
-                            showToastAdmin('⏸ Pausado');
+                            showAdminBanner('⏸ Pausado');
                         } else {
                             player.playVideo();
-                            showToastAdmin('▶ Reproduciendo');
+                            showAdminBanner('▶ Reproduciendo');
                         }
                         break;
+
                     case 'next':
-                        if (isPlayingAmbient) {
-                            playNextAmbient();
-                            showToastAdmin('⏭ Siguiente (ambiente)');
-                        } else if (isGenreModePlaying) {
-                            playNextByGenre();
-                            showToastAdmin('⏭ Siguiente (género)');
-                        } else if (queue.length > 0) {
+                        // Siguiente canción
+                        if (queue.length > 0) {
+                            // Si hay cola, saltar la primera canción
                             const currentId = queue[0]?.id;
                             if (currentId) {
                                 remove(ref(db, `colaGlobal/${currentId}`));
-                                showToastAdmin('⏭ Saltando canción');
+                                showAdminBanner('⏭ Saltando canción de cliente');
                             }
+                        } else if (isGenreModePlaying) {
+                            // Si está en modo género, pasar a la siguiente por género
+                            playNextByGenre();
+                            showAdminBanner('⏭ Siguiente (Auto DJ)');
+                        } else if (isPlayingAmbient) {
+                            // Si está en ambiente, pasar a la siguiente
+                            playNextAmbient();
+                            showAdminBanner('⏭ Siguiente (Ambiente)');
+                        } else {
+                            // Si no hay nada sonando, intentar reproducir algo
+                            evaluateState();
+                            showAdminBanner('⏭ Reanudando...');
                         }
                         break;
+
                     case 'prev':
+                        // Canción anterior (solo en ambiente)
                         if (isPlayingAmbient) {
                             if (isShuffleMode) {
+                                // En shuffle, reiniciar el shuffle y avanzar
                                 ambientShuffled = [...ambientVideos];
                                 for (let i = ambientShuffled.length - 1; i > 0; i--) {
                                     const j = Math.floor(Math.random() * (i + 1));
@@ -1722,19 +1691,29 @@
                                 }
                                 ambientShuffleIndex = 0;
                             } else {
+                                // Retroceder 2 posiciones (para que al avanzar una sea la anterior)
                                 ambientIndex = Math.max(0, ambientIndex - 2);
                             }
                             playNextAmbient();
-                            showToastAdmin('⏮ Anterior (ambiente)');
+                            showAdminBanner('⏮ Anterior (Ambiente)');
                         } else if (isGenreModePlaying) {
-                            showToastAdmin('⏮ No disponible en modo género');
+                            showAdminBanner('⏮ No disponible en Auto DJ');
+                        } else if (queue.length > 0) {
+                            showAdminBanner('⏮ No disponible en cola de clientes');
+                        } else {
+                            showAdminBanner('⏮ Sin canción anterior');
                         }
                         break;
+
                     case 'shuffle':
+                        // Cambiar modo shuffle
                         const newShuffle = !isShuffleMode;
                         set(ref(db, 'config/shuffleAmbient'), newShuffle);
-                        showToastAdmin(newShuffle ? '🔀 Aleatorio activado' : '📋 Modo secuencial');
+                        showAdminBanner(newShuffle ? '🔀 Aleatorio activado' : '📋 Modo secuencial');
                         break;
+
+                    default:
+                        console.warn(`Acción desconocida: ${action}`);
                 }
             });
 
@@ -1795,7 +1774,6 @@
             }, 60000);
         }
 
-        // ─── EVALUAR ESTADO ───
         function evaluateState() {
             if (!isReady) return;
 
@@ -1829,15 +1807,11 @@
                 activeClientVideo = nextTrack.videoId;
                 idleScreen.style.display = 'none';
 
-                // ─── ANTI-MEZCLA: Verificar género de la canción del cliente ───
                 if (antiMixActive && nextTrack.mesaId) {
                     const songGenre = detectGenre(nextTrack.title, nextTrack.artist);
-                    // Obtener género predominante de la noche
                     get(ref(db, 'config/currentGenre')).then(snap => {
                         const currentGenre = snap.val() || 'rock';
                         if (songGenre !== 'unknown' && currentGenre !== 'unknown' && songGenre !== currentGenre) {
-                            // Verificar si la diferencia es significativa (umbral)
-                            // Simplificado: si son géneros distintos y no hay otros en la cola
                             showAntiMixAlert(nextTrack.title, nextTrack.artist, songGenre, currentGenre);
                         }
                     });
@@ -1847,7 +1821,7 @@
                 updateUI(nextTrack.title, nextTrack.artist, false, nextTrack.videoId);
 
                 const genre = detectGenre(nextTrack.title, nextTrack.artist);
-                saveNightSong(nextTrack.videoId, nextTrack.title, nextTrack.artist, 'cliente', nextTrack.mesaId, genre);
+                saveSongToSession(nextTrack.videoId, nextTrack.title, nextTrack.artist, 'cliente', nextTrack.mesaId, genre);
 
                 setTimeout(() => {
                     applyCaptions(nextTrack.title);
@@ -1888,14 +1862,14 @@
                     const data = player.getVideoData();
                     updateUI(data.title, data.author, true, data.video_id);
                     const genre = detectGenre(data.title, data.author);
-                    saveNightSong(data.video_id, data.title, data.author, 'ambiente', null, genre);
+                    saveSongToSession(data.video_id, data.title, data.author, 'ambiente', null, genre);
                 }
                 if (isGenreModePlaying) {
                     const data = player.getVideoData();
                     if (data && data.title) {
                         const genre = detectGenre(data.title, data.author);
                         saveGenreHistory(data.video_id, data.title, data.author, genre);
-                        saveNightSong(data.video_id, data.title, data.author, 'genre', null, genre);
+                        saveSongToSession(data.video_id, data.title, data.author, 'genre', null, genre);
                     }
                 }
                 const videoData = player.getVideoData();
@@ -2011,28 +1985,28 @@
             let html = '';
             if (isGenreModePlaying && queue.length === 0) {
                 html += `
-                    <div class="qi active" style="opacity:0.7;border-left:3px solid var(--gold);padding-left:12px;">
-                        <div class="qi-num">🧠</div>
-                        <div class="qi-info">
-                            <div class="qi-title" style="color:var(--gold);">Auto DJ por género</div>
-                            <div class="qi-artist">${forcedGenre ? `🎯 ${forcedGenre}` : '🎵 Música inteligente'}</div>
+                        <div class="qi active" style="opacity:0.7;border-left:3px solid var(--gold);padding-left:12px;">
+                            <div class="qi-num">🧠</div>
+                            <div class="qi-info">
+                                <div class="qi-title" style="color:var(--gold);">Auto DJ por género</div>
+                                <div class="qi-artist">${forcedGenre ? `🎯 ${forcedGenre}` : '🎵 Música inteligente'}</div>
+                            </div>
+                            <div class="qi-bar"></div>
                         </div>
-                        <div class="qi-bar"></div>
-                    </div>
-                `;
+                    `;
             }
 
             html += queue.map((t, i) => `
-                <div class="qi ${i === 0 && !isPlayingAmbient && !isGenreModePlaying ? 'active' : ''}">
-                  <div class="qi-num">${i === 0 && !isPlayingAmbient && !isGenreModePlaying ? '♪' : i + 1}</div>
-                  <img class="qi-thumb" src="https://img.youtube.com/vi/${t.videoId}/default.jpg" loading="lazy">
-                  <div class="qi-info">
-                    <div class="qi-title">${escHtml(t.title)}</div>
-                    <div class="qi-artist">${escHtml(t.artist)} ${t.mesaId ? `· Mesa ${t.mesaId}` : ''}</div>
-                  </div>
-                  <div class="qi-bar"></div>
-                </div>
-            `).join('');
+                    <div class="qi ${i === 0 && !isPlayingAmbient && !isGenreModePlaying ? 'active' : ''}">
+                      <div class="qi-num">${i === 0 && !isPlayingAmbient && !isGenreModePlaying ? '♪' : i + 1}</div>
+                      <img class="qi-thumb" src="https://img.youtube.com/vi/${t.videoId}/default.jpg" loading="lazy">
+                      <div class="qi-info">
+                        <div class="qi-title">${escHtml(t.title)}</div>
+                        <div class="qi-artist">${escHtml(t.artist)} ${t.mesaId ? `· Mesa ${t.mesaId}` : ''}</div>
+                      </div>
+                      <div class="qi-bar"></div>
+                    </div>
+                `).join('');
 
             list.innerHTML = html;
         }
