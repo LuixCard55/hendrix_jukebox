@@ -19,6 +19,9 @@
             --text-shadow: 0 4px 32px rgba(0, 0, 0, 0.9);
             --muted: #5a5248;
             --red: #c0392b;
+            --blue: #2980b9;
+            --purple: #8e44ad;
+            --green: #27ae60;
         }
 
         *,
@@ -570,6 +573,55 @@
             margin-top: 8px;
         }
 
+        /* ─── ANTI-MEZCLA ALERT ─── */
+        #anti-mix-alert {
+            display: none;
+            position: absolute;
+            bottom: clamp(100px, 15vh, 160px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(8, 7, 5, .95);
+            border: 2px solid var(--gold-dim);
+            border-radius: 12px;
+            padding: 20px 32px;
+            z-index: 55;
+            text-align: center;
+            max-width: 500px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, .8);
+            animation: slideUp .4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        #anti-mix-alert .alert-icon {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        #anti-mix-alert .alert-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        #anti-mix-alert .alert-text {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.6;
+        }
+
         body::before {
             content: '';
             position: fixed;
@@ -607,6 +659,17 @@
             }
             .qp-title {
                 font-size: 20px;
+            }
+            #anti-mix-alert {
+                max-width: 90%;
+                padding: 16px 20px;
+                bottom: clamp(80px, 12vh, 120px);
+            }
+            #anti-mix-alert .alert-title {
+                font-size: 12px;
+            }
+            #anti-mix-alert .alert-text {
+                font-size: 11px;
             }
         }
 
@@ -651,6 +714,20 @@
             .ctrl-btn {
                 font-size: 10px;
                 padding: 6px 12px;
+            }
+            #anti-mix-alert {
+                bottom: clamp(60px, 10vh, 80px);
+                padding: 12px 16px;
+                max-width: 95%;
+            }
+            #anti-mix-alert .alert-icon {
+                font-size: 24px;
+            }
+            #anti-mix-alert .alert-title {
+                font-size: 11px;
+            }
+            #anti-mix-alert .alert-text {
+                font-size: 10px;
             }
         }
     </style>
@@ -705,6 +782,13 @@
                 <div class="ext-brand">Hendrix · Modo pausa</div>
             </div>
 
+            <!-- ─── ANTI-MEZCLA ALERT ─── -->
+            <div id="anti-mix-alert">
+                <span class="alert-icon">⚠️</span>
+                <div class="alert-title" id="alert-title">Género diferente detectado</div>
+                <div class="alert-text" id="alert-text">La canción que estás agregando es de un género muy distinto al ambiente actual.</div>
+            </div>
+
             <div class="banner" id="banner">
                 <div class="banner-title" id="b-title">El escenario está listo</div>
                 <div class="banner-artist" id="b-artist">Escanea para elegir</div>
@@ -755,6 +839,15 @@
         let isSystemOpen = true;
         let wasPlayingBeforeClose = false;
 
+        // ── AMBIENTE INTELIGENTE ──
+        let ambientScheduleActive = false;
+        let ambientScheduleSlots = {};
+        let lastAmbientGenre = null;
+
+        // ── ANTI-MEZCLA ──
+        let antiMixActive = false;
+        let antiMixThreshold = 2;
+
         let ambientVideos = [];
         let ambientVideosDetails = [];
         let ambientIndex = 0;
@@ -772,12 +865,18 @@
         let currentAmbientPlaylistId = null;
         let ambientPlaylistStartedAt = null;
 
+        // ── ALERTA ANTI-MEZCLA ──
+        let antiMixAlertTimer = null;
+
         const layout = document.getElementById('layout');
         const playerPanel = document.getElementById('player-panel');
         const idleScreen = document.getElementById('idle-screen');
         const banner = document.getElementById('banner');
         const externalOverlay = document.getElementById('external-overlay');
         const closedOverlay = document.getElementById('closed-overlay');
+        const antiMixAlert = document.getElementById('anti-mix-alert');
+        const alertTitle = document.getElementById('alert-title');
+        const alertText = document.getElementById('alert-text');
 
         document.getElementById('btn-start').addEventListener('click', () => {
             document.getElementById('unlock').style.display = 'none';
@@ -801,6 +900,11 @@
             if (!timestamp) return '--:--';
             const d = new Date(timestamp);
             return d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function getCurrentTimeInMinutes() {
+            const now = new Date();
+            return now.getHours() * 60 + now.getMinutes();
         }
 
         // ─── DETECTAR GÉNERO ───
@@ -837,6 +941,32 @@
 
             if (detected === 'unknown' && forcedGenre) return forcedGenre;
             return detected;
+        }
+
+        // ─── AMBIENTE INTELIGENTE: OBTENER GÉNERO POR HORA ───
+        function getGenreByTime() {
+            if (!ambientScheduleActive || !Object.keys(ambientScheduleSlots).length) return null;
+
+            const currentMinutes = getCurrentTimeInMinutes();
+
+            for (const [id, slot] of Object.entries(ambientScheduleSlots)) {
+                const startMinutes = slot.startHour * 60 + slot.startMinute;
+                let endMinutes = slot.endHour * 60 + slot.endMinute;
+
+                // Si la franja cruza la medianoche (ej: 23:00 → 03:00)
+                if (endMinutes <= startMinutes) endMinutes += 1440;
+
+                let adjustedCurrent = currentMinutes;
+                if (adjustedCurrent < startMinutes && endMinutes > 1440) {
+                    adjustedCurrent += 1440;
+                }
+
+                if (adjustedCurrent >= startMinutes && adjustedCurrent < endMinutes) {
+                    return slot.genre;
+                }
+            }
+
+            return null;
         }
 
         // ─── HISTORIAL ───
@@ -878,7 +1008,6 @@
         }
 
         async function saveNightSong(videoId, title, artist, source, mesaId, genre) {
-            // Si el sistema está cerrado, no guardar
             if (!isSystemOpen) return;
 
             const night = await checkNewNight();
@@ -936,6 +1065,7 @@
             console.log(`📝 Canción guardada en historial: ${title} - ${artist} (${source})`);
         }
 
+        // ─── PLAYLIST DE AMBIENTE ───
         async function saveAmbientPlaylist(playlistId, playlistTitle, songsWithDetails) {
             if (!playlistId) return;
 
@@ -998,6 +1128,7 @@
             }
         }
 
+        // ─── GÉNERO ───
         async function saveGenreHistory(videoId, title, artist, genre) {
             const timestamp = Date.now();
             const entry = {
@@ -1074,9 +1205,40 @@
             }
         }
 
-        async function playNextByGenre() {
-            if (!genreModeActive || !isSystemOpen) return false;
+        // ─── REPRODUCIR POR GÉNERO (Auto DJ) ───
+        async function playNextByGenre(useForcedGenre = false) {
+            if (!isSystemOpen) return false;
 
+            // Si hay cola, no hacer nada
+            if (queue.length > 0) return false;
+
+            // Determinar qué género usar
+            let genreToUse = null;
+
+            // 1. Forzado por admin
+            if (forcedGenre) {
+                genreToUse = forcedGenre;
+            }
+            // 2. Ambiente inteligente por horario
+            else if (ambientScheduleActive) {
+                const timeGenre = getGenreByTime();
+                if (timeGenre) {
+                    genreToUse = timeGenre;
+                    if (lastAmbientGenre !== timeGenre) {
+                        lastAmbientGenre = timeGenre;
+                        console.log(`🕐 Cambio de género por horario: ${timeGenre}`);
+                    }
+                }
+            }
+            // 3. Género más popular de la noche
+            else {
+                const snap = await get(ref(db, 'config/currentGenre'));
+                genreToUse = snap.val() || 'rock';
+            }
+
+            if (!genreToUse) return false;
+
+            // Si hay cola de género, usar la siguiente
             if (genreQueue.length > 0) {
                 const next = genreQueue.shift();
                 if (next && next.videoId) {
@@ -1090,7 +1252,6 @@
                 }
             }
 
-            const genreToUse = forcedGenre || (await get(ref(db, 'config/currentGenre')).then(s => s.val())) || 'rock';
             const song = await searchSongByGenre(genreToUse);
 
             if (song && song.videoId) {
@@ -1108,6 +1269,37 @@
             }
 
             return false;
+        }
+
+        // ─── MOSTRAR ALERTA ANTI-MEZCLA ───
+        function showAntiMixAlert(title, artist, songGenre, currentGenre) {
+            const genreNames = {
+                'rock': '🎸 Rock',
+                'pop': '🎤 Pop',
+                'metal': '🤘 Metal',
+                'jazz': '🎷 Jazz',
+                'electronic': '🪩 Electrónica',
+                'reggae': '🌴 Reggae',
+                'hiphop': '🎧 Hip-Hop',
+                'indie': '🎸 Indie',
+                'classical': '🎻 Clásica',
+                'latin': '💃 Latina',
+                'country': '🤠 Country',
+                'ambient': '🌙 Ambient',
+                'unknown': '❓ Desconocido'
+            };
+
+            const songGenreDisplay = genreNames[songGenre] || songGenre;
+            const currentGenreDisplay = genreNames[currentGenre] || currentGenre;
+
+            alertTitle.textContent = `⚠️ Género diferente: ${songGenreDisplay}`;
+            alertText.textContent = `"${title}" es de ${songGenreDisplay}, pero el ambiente actual es ${currentGenreDisplay}. ¿Seguro que quieres agregarla?`;
+
+            antiMixAlert.style.display = 'block';
+            clearTimeout(antiMixAlertTimer);
+            antiMixAlertTimer = setTimeout(() => {
+                antiMixAlert.style.display = 'none';
+            }, 5000);
         }
 
         // ─── TOAST ADMIN ───
@@ -1176,6 +1368,7 @@
             } catch (e) {}
         }
 
+        // ─── INICIAR YT ───
         function initYT() {
             player = new YT.Player('yt-player', {
                 playerVars: {
@@ -1220,6 +1413,7 @@
             });
         }
 
+        // ─── CARGAR PLAYLIST ───
         async function loadAmbientPlaylist(playlistId) {
             if (!playlistId) { ambientVideos = [];
                 ambientVideosDetails = []; return; }
@@ -1303,10 +1497,25 @@
                 evaluateState();
                 return;
             }
+
+            // Prioridad: 1. Modo género (Auto DJ) 2. Ambiente inteligente 3. Playlist fija
             if (genreModeActive) {
                 playNextByGenre();
                 return;
             }
+
+            // Ambiente inteligente por horario (si está activo y no hay otro modo)
+            if (ambientScheduleActive) {
+                const timeGenre = getGenreByTime();
+                if (timeGenre && timeGenre !== lastAmbientGenre) {
+                    lastAmbientGenre = timeGenre;
+                    // Cambiar a modo género con el género por horario
+                    playNextByGenre();
+                    return;
+                }
+                // Si ya estamos en el género correcto, seguir con la playlist
+            }
+
             const vid = getNextAmbientVideo();
             if (vid) {
                 isPlayingAmbient = true;
@@ -1331,7 +1540,6 @@
                 isSystemOpen = isOpen;
 
                 if (!isOpen && wasOpen) {
-                    // Sistema se cerró → pausar
                     wasPlayingBeforeClose = false;
                     if (player && player.getPlayerState) {
                         const state = player.getPlayerState();
@@ -1345,22 +1553,15 @@
                     externalOverlay.style.display = 'none';
                     banner.classList.remove('visible');
                     clearTimeout(bannerTimer);
-                    // Actualizar estado
                     updatePlayerState(player ? player.getPlayerState() : -1);
                 } else if (isOpen && !wasOpen) {
-                    // Sistema se abrió → reanudar
                     closedOverlay.style.display = 'none';
                     if (wasPlayingBeforeClose) {
                         wasPlayingBeforeClose = false;
-                        if (player) {
-                            evaluateState();
-                        }
+                        if (player) evaluateState();
                     } else {
-                        if (player) {
-                            evaluateState();
-                        }
+                        if (player) evaluateState();
                     }
-                    // Actualizar estado
                     updatePlayerState(player ? player.getPlayerState() : -1);
                 }
             });
@@ -1400,6 +1601,36 @@
                 }
             });
 
+            // ─── AMBIENTE INTELIGENTE ───
+            onValue(ref(db, 'config/ambientSchedule'), snap => {
+                const data = snap.val();
+                if (data) {
+                    ambientScheduleActive = data.enabled === true;
+                    ambientScheduleSlots = data.slots || {};
+                    console.log(`🤖 Ambiente inteligente: ${ambientScheduleActive ? 'ACTIVO' : 'INACTIVO'}, ${Object.keys(ambientScheduleSlots).length} franjas`);
+                    // Si se activa y no hay cola, evaluar
+                    if (ambientScheduleActive && isSystemOpen && !queue.length && !isPlayingAmbient && !isGenreModePlaying) {
+                        playNextAmbient();
+                    }
+                } else {
+                    ambientScheduleActive = false;
+                    ambientScheduleSlots = {};
+                }
+            });
+
+            // ─── ANTI-MEZCLA ───
+            onValue(ref(db, 'config/antiMix'), snap => {
+                const data = snap.val();
+                if (data) {
+                    antiMixActive = data.enabled === true;
+                    antiMixThreshold = data.threshold || 2;
+                    console.log(`🛡️ Anti-mezcla: ${antiMixActive ? 'ACTIVO' : 'INACTIVO'}, Tolerancia: ${antiMixThreshold}`);
+                } else {
+                    antiMixActive = false;
+                    antiMixThreshold = 2;
+                }
+            });
+
             // ─── MODO GÉNERO ───
             onValue(ref(db, 'config/genreMode'), snap => {
                 genreModeActive = snap.val() === true;
@@ -1417,6 +1648,9 @@
             onValue(ref(db, 'config/forcedGenre'), snap => {
                 forcedGenre = snap.val() || null;
                 console.log(`🎯 Género forzado: ${forcedGenre || 'ninguno'}`);
+                if (forcedGenre && isSystemOpen && !queue.length && !isPlayingAmbient && !isGenreModePlaying) {
+                    playNextByGenre();
+                }
             });
 
             // ─── COLA GLOBAL ───
@@ -1595,6 +1829,20 @@
                 activeClientVideo = nextTrack.videoId;
                 idleScreen.style.display = 'none';
 
+                // ─── ANTI-MEZCLA: Verificar género de la canción del cliente ───
+                if (antiMixActive && nextTrack.mesaId) {
+                    const songGenre = detectGenre(nextTrack.title, nextTrack.artist);
+                    // Obtener género predominante de la noche
+                    get(ref(db, 'config/currentGenre')).then(snap => {
+                        const currentGenre = snap.val() || 'rock';
+                        if (songGenre !== 'unknown' && currentGenre !== 'unknown' && songGenre !== currentGenre) {
+                            // Verificar si la diferencia es significativa (umbral)
+                            // Simplificado: si son géneros distintos y no hay otros en la cola
+                            showAntiMixAlert(nextTrack.title, nextTrack.artist, songGenre, currentGenre);
+                        }
+                    });
+                }
+
                 player.loadVideoById(nextTrack.videoId);
                 updateUI(nextTrack.title, nextTrack.artist, false, nextTrack.videoId);
 
@@ -1746,8 +1994,15 @@
             const countEl = document.getElementById('qp-count');
 
             if (!queue.length && !isGenreModePlaying) {
+                let extraMsg = 'Los clientes aún no han pedido.';
+                if (genreModeActive && isSystemOpen) {
+                    extraMsg = '🧠 Auto DJ por género activo';
+                } else if (ambientScheduleActive && isSystemOpen) {
+                    const timeGenre = getGenreByTime();
+                    extraMsg = `🤖 Ambiente por horario: ${timeGenre || 'esperando...'}`;
+                }
                 list.innerHTML =
-                    `<div class="qp-empty">La cola está vacía.<br>${genreModeActive && isSystemOpen ? '🧠 Auto DJ por género activo' : 'Los clientes aún no han pedido.'}</div>`;
+                    `<div class="qp-empty">La cola está vacía.<br>${extraMsg}</div>`;
                 countEl.textContent = '—';
                 return;
             }

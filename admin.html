@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <title>Hendrix — Admin Panel</title>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
@@ -24,6 +24,8 @@
             --green-dim: #1a7a42;
             --blue: #2980b9;
             --blue-dim: #1a5276;
+            --purple: #8e44ad;
+            --purple-dim: #6c3483;
             --text: #F0E6D2;
             --text-secondary: #c4b8a4;
             --muted: #6b6255;
@@ -49,6 +51,8 @@
             font-weight: 300;
             min-height: 100vh;
             display: flex;
+            overflow: hidden;
+            height: 100vh;
         }
 
         body::before {
@@ -80,6 +84,16 @@
             top: 0;
             height: 100vh;
             overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 100;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 3px;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
         }
 
         .sidebar-logo {
@@ -128,6 +142,8 @@
             width: 100%;
             text-align: left;
             font-family: 'DM Sans', sans-serif;
+            min-height: 44px;
+            touch-action: manipulation;
         }
 
         .sidebar-nav .nav-item:hover {
@@ -145,6 +161,13 @@
             font-size: 16px;
             width: 24px;
             text-align: center;
+            flex-shrink: 0;
+        }
+
+        .sidebar-nav .nav-item .label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .sidebar-nav .nav-item .badge {
@@ -154,11 +177,21 @@
             border-radius: 10px;
             background: var(--surface2);
             color: var(--muted);
+            flex-shrink: 0;
         }
 
         .sidebar-nav .nav-item.active .badge {
             background: var(--gold-dim);
             color: #080705;
+        }
+
+        .nav-group-label {
+            font-size: 8px;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 12px 12px 4px;
+            opacity: .6;
         }
 
         .sidebar-footer {
@@ -243,6 +276,31 @@
         .page-header .header-status.closed {
             color: var(--red);
             border-color: var(--red-dim);
+        }
+
+        /* ─── NEW BADGE ─── */
+        .badge-new {
+            display: inline-block;
+            font-size: 7px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--gold);
+            color: #080705;
+            margin-left: 4px;
+            animation: pulse-new 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-new {
+            0%,
+            100% {
+                opacity: 1
+            }
+            50% {
+                opacity: .5
+            }
         }
 
         /* ─── PANELS ─── */
@@ -349,6 +407,18 @@
             color: var(--muted);
         }
 
+        .card-badge.visible {
+            border-color: var(--green-dim);
+            color: var(--green);
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .card-badge.hidden {
+            border-color: var(--red-dim);
+            color: var(--red);
+            background: rgba(192, 57, 43, 0.1);
+        }
+
         .card-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -370,6 +440,7 @@
             border-radius: 8px;
             padding: 4px;
             border: 1px solid var(--border);
+            flex-wrap: wrap;
         }
 
         .sub-nav .sub-nav-item {
@@ -384,6 +455,10 @@
             border: none;
             background: transparent;
             font-family: 'DM Sans', sans-serif;
+            min-height: 38px;
+            touch-action: manipulation;
+            flex: 1;
+            text-align: center;
         }
 
         .sub-nav .sub-nav-item:hover {
@@ -416,6 +491,7 @@
             min-width: 44px;
             user-select: none;
             touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .btn:hover:not(:disabled) {
@@ -472,6 +548,16 @@
         .btn.blue:hover:not(:disabled) {
             background: rgba(41, 128, 185, .1);
             border-color: var(--blue);
+        }
+
+        .btn.purple {
+            border-color: var(--purple-dim);
+            color: var(--purple);
+        }
+
+        .btn.purple:hover:not(:disabled) {
+            background: rgba(142, 68, 173, .1);
+            border-color: var(--purple);
         }
 
         .btn.sm {
@@ -761,14 +847,15 @@
         .cola-item .c-actions .btn-move {
             padding: 2px 6px;
             font-size: 10px;
-            min-height: 24px;
-            min-width: 24px;
+            min-height: 30px;
+            min-width: 30px;
             border-radius: 4px;
             border: 1px solid var(--border);
             background: transparent;
             color: var(--muted);
             cursor: pointer;
             transition: var(--transition);
+            touch-action: manipulation;
         }
 
         .cola-item .c-actions .btn-move:hover {
@@ -784,14 +871,15 @@
         .cola-item .c-actions .btn-skip {
             padding: 2px 8px;
             font-size: 9px;
-            min-height: 24px;
-            min-width: 24px;
+            min-height: 30px;
+            min-width: 30px;
             border-radius: 4px;
             border: 1px solid var(--red-dim);
             background: transparent;
             color: var(--red);
             cursor: pointer;
             transition: var(--transition);
+            touch-action: manipulation;
         }
 
         .cola-item .c-actions .btn-skip:hover {
@@ -813,9 +901,57 @@
         }
 
         /* ─── MESAS ─── */
+        .logo-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--surface2);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .logo-upload-area:hover {
+            border-color: var(--gold-dim);
+            background: var(--surface3);
+        }
+        .logo-upload-area.has-logo {
+            border-color: var(--gold-dim);
+            border-style: solid;
+        }
+        .logo-upload-area .upload-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+            opacity: .5;
+        }
+        .logo-upload-area .upload-label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .logo-upload-area .upload-hint {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 4px;
+            opacity: .6;
+        }
+        .logo-preview-img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            padding: 4px;
+        }
+
         .mesas-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
             gap: 10px;
         }
 
@@ -870,7 +1006,6 @@
             background: rgba(255, 255, 255, .04);
             color: var(--muted);
         }
-
         .mesa-card .mesa-status.busy {
             background: rgba(212, 175, 55, .1);
             color: var(--gold);
@@ -887,6 +1022,61 @@
             font-weight: 500;
         }
 
+        .mesa-qr-preview {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #eee;
+            min-height: 120px;
+        }
+
+        .mesa-qr-preview canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        .mesa-qr-loading {
+            font-size: 10px;
+            color: #aaa;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+
+        .mesa-verify-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(212, 175, 55, .08);
+            border: 1px solid var(--gold-dim);
+            border-radius: 6px;
+            color: var(--gold);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 6px;
+            justify-content: center;
+            letter-spacing: .05em;
+            touch-action: manipulation;
+            min-height: 40px;
+        }
+
+        .mesa-verify-btn:hover {
+            background: var(--gold);
+            color: #080705;
+        }
+
         .mesa-card .mesa-actions {
             display: flex;
             gap: 4px;
@@ -896,8 +1086,8 @@
         .mesa-card .mesa-actions .btn {
             padding: 4px 8px;
             font-size: 9px;
-            min-height: 28px;
-            min-width: 28px;
+            min-height: 32px;
+            min-width: 32px;
             border-radius: 4px;
             flex: 1 0 auto;
         }
@@ -1085,25 +1275,23 @@
         }
 
         .history-item .h-meta .h-source.cliente {
-            background: rgba(212, 175, 55, 0.12);
+            background: rgba(212, 175, 55, .12);
             color: var(--gold);
         }
-
         .history-item .h-meta .h-source.genre {
-            background: rgba(41, 128, 185, 0.12);
+            background: rgba(41, 128, 185, .12);
             color: var(--blue);
         }
-
         .history-item .h-meta .h-source.ambiente {
-            background: rgba(39, 174, 96, 0.12);
+            background: rgba(39, 174, 96, .12);
             color: var(--green);
         }
 
         .history-item .h-actions .btn-platform {
             padding: 2px 6px;
             font-size: 9px;
-            min-height: 24px;
-            min-width: 24px;
+            min-height: 30px;
+            min-width: 30px;
             border-radius: 4px;
             border: 1px solid var(--border);
             background: transparent;
@@ -1113,6 +1301,7 @@
             align-items: center;
             justify-content: center;
             color: var(--muted);
+            touch-action: manipulation;
         }
 
         .history-item .h-actions .btn-platform:hover {
@@ -1131,6 +1320,95 @@
             flex-shrink: 0;
             min-width: 40px;
             text-align: right;
+        }
+
+        /* ─── NIGHT HISTORY CARD ─── */
+        .night-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .night-card:hover {
+            border-color: var(--border-light);
+        }
+
+        .night-card .night-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .night-card .night-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        .night-card .night-meta {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .night-card .night-actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .night-card .night-actions .btn-sm {
+            padding: 3px 10px;
+            font-size: 9px;
+            min-height: 30px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: var(--transition);
+            touch-action: manipulation;
+        }
+
+        .night-card .night-actions .btn-sm:hover {
+            border-color: var(--muted-light);
+            color: var(--text);
+        }
+        .night-card .night-actions .btn-sm.gold {
+            border-color: var(--gold-dim);
+            color: var(--gold);
+        }
+        .night-card .night-actions .btn-sm.gold:hover {
+            background: var(--gold);
+            color: #080705;
+        }
+        .night-card .night-actions .btn-sm.blue {
+            border-color: var(--blue-dim);
+            color: var(--blue);
+        }
+        .night-card .night-actions .btn-sm.blue:hover {
+            background: rgba(41, 128, 185, 0.1);
+        }
+        .night-card .night-actions .btn-sm.red {
+            border-color: var(--red-dim);
+            color: var(--red);
+        }
+        .night-card .night-actions .btn-sm.red:hover {
+            background: rgba(192, 57, 43, 0.1);
+        }
+
+        .night-card .night-songs {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: none;
+        }
+        .night-card .night-songs.open {
+            display: block;
         }
 
         /* ─── PLAYLIST AMBIENTE ─── */
@@ -1175,28 +1453,41 @@
         .playlist-card .pl-actions .btn-sm {
             padding: 3px 10px;
             font-size: 9px;
-            min-height: 26px;
+            min-height: 30px;
             border-radius: 4px;
             border: 1px solid var(--border);
             background: transparent;
             color: var(--muted);
             cursor: pointer;
             transition: var(--transition);
+            touch-action: manipulation;
         }
 
         .playlist-card .pl-actions .btn-sm:hover {
             border-color: var(--muted-light);
             color: var(--text);
         }
-
         .playlist-card .pl-actions .btn-sm.gold {
             border-color: var(--gold-dim);
             color: var(--gold);
         }
-
         .playlist-card .pl-actions .btn-sm.gold:hover {
             background: var(--gold);
             color: #080705;
+        }
+        .playlist-card .pl-actions .btn-sm.blue {
+            border-color: var(--blue-dim);
+            color: var(--blue);
+        }
+        .playlist-card .pl-actions .btn-sm.blue:hover {
+            background: rgba(41, 128, 185, 0.1);
+        }
+        .playlist-card .pl-actions .btn-sm.red {
+            border-color: var(--red-dim);
+            color: var(--red);
+        }
+        .playlist-card .pl-actions .btn-sm.red:hover {
+            background: rgba(192, 57, 43, 0.1);
         }
 
         .playlist-card .pl-songs {
@@ -1205,7 +1496,6 @@
             border-top: 1px solid var(--border);
             display: none;
         }
-
         .playlist-card .pl-songs.open {
             display: block;
         }
@@ -1221,6 +1511,7 @@
             transition: var(--transition);
             border-radius: 4px;
             padding: 4px 8px;
+            touch-action: manipulation;
         }
 
         .playlist-song:hover {
@@ -1233,14 +1524,12 @@
             font-size: 10px;
             min-width: 24px;
         }
-
         .playlist-song .pl-song-title {
             flex: 1;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
         .playlist-song .pl-song-artist {
             color: var(--muted);
             font-size: 10px;
@@ -1249,6 +1538,156 @@
             overflow: hidden;
             text-overflow: ellipsis;
             max-width: 120px;
+        }
+
+        /* ─── AMBIENTE INTELIGENTE ─── */
+        .schedule-slot {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .schedule-slot .slot-time {
+            font-size: 12px;
+            color: var(--text);
+            font-weight: 500;
+            min-width: 100px;
+        }
+
+        .schedule-slot .slot-genre {
+            font-size: 11px;
+            color: var(--gold);
+            background: var(--gold-glow);
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+
+        .schedule-slot .slot-actions {
+            margin-left: auto;
+        }
+        .schedule-slot .slot-actions .btn-sm {
+            padding: 2px 8px;
+            font-size: 9px;
+            min-height: 30px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: var(--transition);
+            touch-action: manipulation;
+        }
+        .schedule-slot .slot-actions .btn-sm:hover {
+            border-color: var(--red-dim);
+            color: var(--red);
+        }
+
+        .slot-input-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .slot-input-row select {
+            padding: 6px 10px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            outline: none;
+            min-width: 100px;
+            min-height: 38px;
+        }
+
+        .slot-input-row select:focus {
+            border-color: var(--gold-dim);
+        }
+
+        .slot-input-row input[type="number"] {
+            width: 44px;
+            padding: 6px 4px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            text-align: center;
+            outline: none;
+            min-height: 38px;
+        }
+
+        .slot-input-row input[type="number"]:focus {
+            border-color: var(--gold-dim);
+        }
+
+        /* ─── ANTI-MEZCLA ─── */
+        .threshold-selector {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .threshold-selector .threshold-btn {
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-size: 11px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 34px;
+            min-width: 34px;
+            touch-action: manipulation;
+        }
+
+        .threshold-selector .threshold-btn:hover {
+            border-color: var(--muted-light);
+            color: var(--text);
+        }
+
+        .threshold-selector .threshold-btn.active {
+            border-color: var(--gold-dim);
+            color: var(--gold);
+            background: var(--gold-glow);
+        }
+
+        /* ─── TOAST ─── */
+        #toast-admin {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--gold);
+            color: #080705;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+            z-index: 9999;
+            transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+            white-space: nowrap;
+            max-width: 90%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+        }
+
+        #toast-admin.show {
+            transform: translateX(-50%) translateY(0);
         }
 
         /* ─── MODAL FLOTANTE ─── */
@@ -1261,6 +1700,7 @@
             align-items: center;
             justify-content: center;
             backdrop-filter: blur(8px);
+            padding: 16px;
         }
 
         .player-modal-overlay.show {
@@ -1273,7 +1713,7 @@
             border-radius: var(--r);
             padding: 28px 32px;
             max-width: 420px;
-            width: 90%;
+            width: 100%;
             text-align: center;
             box-shadow: var(--shadow);
             animation: modalIn .3s ease;
@@ -1296,20 +1736,17 @@
             color: var(--text);
             margin-bottom: 4px;
         }
-
         .player-modal .modal-artist {
             font-size: 13px;
             color: var(--muted);
             margin-bottom: 20px;
         }
-
         .player-modal .modal-platforms {
             display: flex;
             justify-content: center;
             gap: 14px;
             flex-wrap: wrap;
         }
-
         .player-modal .modal-platforms .btn-platform-modal {
             display: flex;
             flex-direction: column;
@@ -1324,26 +1761,23 @@
             transition: var(--transition);
             text-decoration: none;
             min-width: 64px;
+            touch-action: manipulation;
         }
-
         .player-modal .modal-platforms .btn-platform-modal:hover {
             border-color: var(--gold-dim);
             background: var(--surface3);
             transform: translateY(-3px);
             box-shadow: var(--shadow);
         }
-
         .player-modal .modal-platforms .btn-platform-modal svg {
             width: 32px;
             height: 32px;
         }
-
         .player-modal .modal-platforms .btn-platform-modal span {
             font-size: 9px;
             letter-spacing: .05em;
             font-weight: 500;
         }
-
         .player-modal .modal-close {
             margin-top: 20px;
             padding: 8px 28px;
@@ -1355,8 +1789,9 @@
             font-size: 11px;
             transition: var(--transition);
             font-family: 'DM Sans', sans-serif;
+            touch-action: manipulation;
+            min-height: 38px;
         }
-
         .player-modal .modal-close:hover {
             border-color: var(--muted-light);
             color: var(--text);
@@ -1368,7 +1803,6 @@
             color: var(--muted);
             font-size: 12px;
         }
-
         .pl-empty .icon {
             font-size: 24px;
             display: block;
@@ -1376,35 +1810,188 @@
             opacity: .4;
         }
 
-        /* ─── TOAST ─── */
-        #toast-admin {
+        /* ─── TOUR ─── */
+        .tour-btn {
             position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%) translateY(80px);
+            bottom: 24px;
+            right: 24px;
+            z-index: 9998;
+            padding: 12px 20px;
+            border-radius: 30px;
             background: var(--gold);
             color: #080705;
-            padding: 12px 24px;
-            border-radius: 30px;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
             font-size: 13px;
-            font-weight: 500;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
-            z-index: 9999;
-            transition: transform .35s cubic-bezier(.2, .8, .2, 1);
-            white-space: nowrap;
-            max-width: 90%;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(212, 175, 55, 0.3);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            touch-action: manipulation;
         }
 
-        #toast-admin.show {
-            transform: translateX(-50%) translateY(0);
+        .tour-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(212, 175, 55, 0.4);
+            background: #e0be45;
+        }
+
+        .tour-btn .tour-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #080705;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1
+            }
+            50% {
+                opacity: .3
+            }
+        }
+
+        /* ─── TOUR OVERLAY MEJORADO ─── */
+        .tour-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        .tour-overlay.active {
+            display: block;
+        }
+
+        .tour-highlight {
+            position: absolute;
+            border-radius: 12px;
+            box-shadow: 0 0 0 4px var(--gold),
+                        0 0 0 8px rgba(212, 175, 55, 0.25),
+                        0 0 0 9999px rgba(0, 0, 0, 0.7);
+            transition: all .4s cubic-bezier(.4, 0, .2, 1);
+            pointer-events: none;
+            z-index: 10001;
+        }
+
+        .tour-bubble {
+            position: absolute;
+            z-index: 10002;
+            background: var(--surface);
+            border: 1px solid var(--gold-dim);
+            border-radius: var(--r);
+            padding: 20px 24px;
+            max-width: 340px;
+            box-shadow: var(--shadow);
+            color: var(--text);
+            animation: fadeIn .3s ease;
+            pointer-events: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tour-bubble .tour-step {
+            font-size: 9px;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .tour-bubble .tour-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .tour-bubble .tour-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+            color: var(--text);
+            opacity: 0.85;
+        }
+
+        .tour-bubble .tour-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tour-bubble .tour-actions .btn-tour {
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            cursor: pointer;
+            transition: var(--transition);
+            touch-action: manipulation;
+            min-height: 34px;
+        }
+
+        .tour-bubble .tour-actions .btn-tour:hover {
+            border-color: var(--muted-light);
+            color: var(--text);
+        }
+
+        .tour-bubble .tour-actions .btn-tour.primary {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #080705;
+        }
+
+        .tour-bubble .tour-actions .btn-tour.primary:hover {
+            background: #e0be45;
+        }
+
+        .tour-bubble .tour-progress {
+            display: flex;
+            gap: 4px;
+            margin-right: auto;
+        }
+
+        .tour-bubble .tour-progress .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: var(--transition);
+        }
+
+        .tour-bubble .tour-progress .dot.active {
+            background: var(--gold);
         }
 
         /* ─── RESPONSIVE ─── */
         @media (max-width: 820px) {
+            :root {
+                --sidebar-width: 60px;
+            }
+
             .sidebar {
-                width: 60px;
                 padding: 12px 0;
             }
             .sidebar-logo {
@@ -1417,6 +2004,7 @@
             .sidebar-nav .nav-item {
                 padding: 10px 8px;
                 justify-content: center;
+                min-height: 48px;
             }
             .sidebar-nav .nav-item .label {
                 display: none;
@@ -1434,6 +2022,7 @@
             .sub-nav .sub-nav-item {
                 font-size: 10px;
                 padding: 6px 12px;
+                min-height: 34px;
             }
             .history-stats {
                 grid-template-columns: repeat(2, 1fr);
@@ -1452,11 +2041,47 @@
                 width: 26px;
                 height: 26px;
             }
+            .schedule-slot {
+                flex-wrap: wrap;
+            }
+            .slot-input-row {
+                flex-wrap: wrap;
+            }
+            .night-card .night-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .night-card .night-actions {
+                justify-content: center;
+            }
+            .playlist-card .pl-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .playlist-card .pl-actions {
+                justify-content: center;
+            }
+            .tour-bubble {
+                max-width: 280px;
+                padding: 16px 18px;
+            }
+            .tour-bubble .tour-title {
+                font-size: 18px;
+            }
+            .tour-bubble .tour-desc {
+                font-size: 11px;
+            }
+            .tour-btn {
+                padding: 10px 16px;
+                font-size: 11px;
+                bottom: 16px;
+                right: 16px;
+            }
         }
 
         @media (max-width: 600px) {
-            .sidebar {
-                width: 50px;
+            :root {
+                --sidebar-width: 50px;
             }
             .main-content {
                 max-width: calc(100% - 50px);
@@ -1464,6 +2089,7 @@
             }
             .sidebar-nav .nav-item {
                 padding: 8px 4px;
+                min-height: 44px;
             }
             .sidebar-nav .nav-item .icon {
                 font-size: 14px;
@@ -1536,6 +2162,7 @@
                 text-align: center;
                 font-size: 9px;
                 padding: 6px 8px;
+                min-height: 32px;
             }
             .playlist-song {
                 flex-wrap: wrap;
@@ -1566,6 +2193,39 @@
             .player-modal .modal-artist {
                 font-size: 11px;
             }
+            .schedule-slot {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .schedule-slot .slot-actions {
+                margin-left: 0;
+            }
+            .slot-input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .tour-bubble {
+                max-width: calc(100% - 24px);
+                left: 12px !important;
+                right: 12px !important;
+                transform: translateX(0) !important;
+                padding: 14px 16px;
+            }
+            .tour-bubble .tour-title {
+                font-size: 16px;
+            }
+            .tour-bubble .tour-desc {
+                font-size: 11px;
+            }
+            .tour-btn {
+                padding: 8px 14px;
+                font-size: 10px;
+                bottom: 12px;
+                right: 12px;
+            }
+            .tour-highlight {
+                border-radius: 8px;
+            }
         }
 
         @media (max-width: 400px) {
@@ -1584,13 +2244,6 @@
             .history-stats {
                 grid-template-columns: 1fr 1fr;
             }
-            .playlist-card .pl-header {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .playlist-card .pl-actions {
-                justify-content: center;
-            }
             .player-modal .modal-platforms .btn-platform-modal {
                 padding: 6px 6px;
                 min-width: 40px;
@@ -1601,6 +2254,57 @@
             }
             .player-modal .modal-platforms .btn-platform-modal span {
                 font-size: 7px;
+            }
+            .threshold-selector .threshold-btn {
+                font-size: 9px;
+                padding: 3px 6px;
+                min-height: 30px;
+                min-width: 30px;
+            }
+            .night-card .night-actions .btn-sm {
+                font-size: 8px;
+                padding: 2px 6px;
+                min-height: 28px;
+            }
+            .playlist-card .pl-actions .btn-sm {
+                font-size: 8px;
+                padding: 2px 6px;
+                min-height: 28px;
+            }
+            .tour-bubble {
+                padding: 12px 14px;
+            }
+            .tour-bubble .tour-title {
+                font-size: 14px;
+            }
+            .tour-bubble .tour-desc {
+                font-size: 10px;
+            }
+            .tour-bubble .tour-actions .btn-tour {
+                font-size: 10px;
+                padding: 4px 10px;
+                min-height: 30px;
+            }
+            .sidebar {
+                width: 44px;
+            }
+            .main-content {
+                max-width: calc(100% - 44px);
+                padding: 8px 8px 16px;
+            }
+            .sidebar-nav .nav-item {
+                padding: 6px 2px;
+                min-height: 38px;
+            }
+            .sidebar-nav .nav-item .icon {
+                font-size: 12px;
+                width: 18px;
+            }
+        }
+
+        @media (min-width: 821px) {
+            .tour-bubble {
+                max-width: 340px;
             }
         }
 
@@ -1630,6 +2334,7 @@
             <small>Admin Panel</small>
         </div>
         <div class="sidebar-nav">
+            <div class="nav-group-label">Operación</div>
             <button class="nav-item active" data-panel="panel-player" onclick="switchPanel('panel-player')">
                 <span class="icon">🎵</span>
                 <span class="label">Reproductor</span>
@@ -1642,18 +2347,28 @@
             </button>
             <button class="nav-item" data-panel="panel-tables" onclick="switchPanel('panel-tables')">
                 <span class="icon">🪑</span>
-                <span class="label">Mesas</span>
+                <span class="label">Mesas y QR</span>
+                <span class="badge badge-new">Nuevo</span>
             </button>
+
+            <div class="nav-group-label">Inteligencia</div>
             <button class="nav-item" data-panel="panel-genre" onclick="switchPanel('panel-genre')">
                 <span class="icon">🧠</span>
-                <span class="label">Motor de géneros</span>
+                <span class="label">Motor géneros</span>
                 <span class="badge" id="sidebar-genre-status">⚡</span>
+            </button>
+            <button class="nav-item" data-panel="panel-ambient-ia" onclick="switchPanel('panel-ambient-ia')">
+                <span class="icon">🤖</span>
+                <span class="label">Ambiente IA</span>
+                <span class="badge" id="sidebar-ambient-ia-status">⏸</span>
             </button>
             <button class="nav-item" data-panel="panel-history" onclick="switchPanel('panel-history')">
                 <span class="icon">📜</span>
                 <span class="label">Historiales</span>
                 <span class="badge" id="sidebar-history-count">📊</span>
             </button>
+
+            <div class="nav-group-label">Sistema</div>
             <button class="nav-item" data-panel="panel-config" onclick="switchPanel('panel-config')">
                 <span class="icon">⚙️</span>
                 <span class="label">Configuración</span>
@@ -1681,8 +2396,7 @@
         <div class="panel active" id="panel-player">
             <div class="panel-title">🎵 Control del reproductor</div>
 
-            <!-- Controles de reproducción -->
-            <div class="card">
+            <div class="card" data-tour="1">
                 <div class="card-header">
                     <div class="card-title"><span class="icon">▶</span> Controles</div>
                     <span class="card-badge" id="player-status-label">⏸ En espera</span>
@@ -1709,8 +2423,7 @@
                 </div>
             </div>
 
-            <!-- Control de horario -->
-            <div class="card">
+            <div class="card" data-tour="2">
                 <div class="card-header">
                     <div class="card-title"><span class="icon">⏰</span> Control de horario</div>
                 </div>
@@ -1731,8 +2444,7 @@
                 </div>
             </div>
 
-            <!-- Fuentes externas -->
-            <div class="card">
+            <div class="card" data-tour="3">
                 <div class="card-header">
                     <div class="card-title"><span class="icon">🔊</span> Fuentes externas</div>
                 </div>
@@ -1749,10 +2461,10 @@
         <!-- ════════════════════════════════════════════ -->
         <div class="panel" id="panel-queue">
             <div class="panel-title">📋 Cola global</div>
-            <div class="card">
+            <div class="card" data-tour="4">
                 <div class="card-header">
                     <div class="card-title"><span class="icon">📋</span> Canciones en espera</div>
-                    <div style="display:flex;gap:6px;align-items:center;">
+                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                         <span style="font-size:11px;color:var(--muted);" id="cola-count">0 canciones</span>
                         <button class="btn sm red" onclick="clearGlobalQueue()">🗑 Limpiar</button>
                     </div>
@@ -1764,14 +2476,48 @@
         </div>
 
         <!-- ════════════════════════════════════════════ -->
-        <!-- PANEL 3: MESAS                              -->
+        <!-- PANEL 3: MESAS Y QR                         -->
         <!-- ════════════════════════════════════════════ -->
         <div class="panel" id="panel-tables">
-            <div class="panel-title">🪑 Gestión de mesas</div>
-            <div class="card">
+            <div class="panel-title">🪑 Mesas y QR <span class="badge-new">Nuevo</span></div>
+
+            <div class="card" data-tour="5">
                 <div class="card-header">
-                    <div class="card-title"><span class="icon">🪑</span> Mesas</div>
-                    <button class="btn gold sm" onclick="addMesa()">➕ Agregar mesa</button>
+                    <div class="card-title"><span class="icon">🖼</span> Logo del QR</div>
+                    <span class="card-badge" id="logo-status-badge">Sin logo</span>
+                </div>
+                <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:200px;">
+                        <div class="logo-upload-area" id="logo-upload-area" onclick="document.getElementById('logo-file-input').click()">
+                            <div id="logo-upload-content">
+                                <div class="upload-icon">🖼</div>
+                                <div class="upload-label">Haz clic para subir tu logo</div>
+                                <div class="upload-hint">PNG o JPG · Recomendado: 200×200px</div>
+                            </div>
+                        </div>
+                        <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none" onchange="handleLogoUpload(event)">
+                    </div>
+                    <div style="flex:1;min-width:180px;">
+                        <p style="font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+                            El logo se incrusta en el centro de cada QR. Los QR se regeneran automáticamente al subir el logo.
+                            <br><br>
+                            El logo se guarda solo en este navegador (no en Firebase) para esta sesión.
+                        </p>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <div>
+                                <label style="font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:4px;">Color QR</label>
+                                <input type="color" id="qr-color-global" value="#000000" oninput="regenerateAllQRs()" style="width:40px;height:32px;border-radius:4px;border:1px solid var(--border);background:transparent;cursor:pointer;padding:2px;">
+                            </div>
+                            <button class="btn sm red" onclick="clearLogo()" style="align-self:flex-end;">🗑 Quitar logo</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-tour="6">
+                <div class="card-header">
+                    <div class="card-title"><span class="icon">🪑</span> Mesas activas</div>
+                    <button class="btn gold sm" onclick="addMesa()">➕ Nueva mesa</button>
                 </div>
                 <div class="mesas-grid" id="mesas-grid">
                     <div style="color:var(--muted);font-size:12px;padding:16px;text-align:center;">Cargando mesas...</div>
@@ -1780,11 +2526,12 @@
         </div>
 
         <!-- ════════════════════════════════════════════ -->
-        <!-- PANEL 4: MOTOR DE GÉNEROS                   -->
+        <!-- PANEL 4: MOTOR DE GÉNEROS + ANTI-MEZCLA   -->
         <!-- ════════════════════════════════════════════ -->
         <div class="panel" id="panel-genre">
-            <div class="panel-title">🧠 Motor de géneros - Auto DJ inteligente</div>
-            <div class="card">
+            <div class="panel-title">🧠 Motor de géneros</div>
+
+            <div class="card" data-tour="7">
                 <div class="card-header">
                     <div class="card-title"><span class="icon">🧠</span> Modo inteligente</div>
                     <button class="btn sm blue" id="btn-genre-toggle" onclick="toggleGenreMode()">🔄 Activar</button>
@@ -1798,7 +2545,8 @@
                     <span style="font-size:11px;color:var(--muted);">Género actual: <strong id="current-genre-display" style="color:var(--gold);">—</strong></span>
                 </div>
             </div>
-            <div class="card">
+
+            <div class="card" data-tour="8">
                 <div class="card-header">
                     <div class="card-title"><span class="icon">📊</span> Géneros de la noche</div>
                     <span style="font-size:10px;color:var(--muted);" id="genre-total">0 canciones</span>
@@ -1807,12 +2555,13 @@
                     <div style="color:var(--muted);font-size:12px;padding:12px;text-align:center;">Aún no hay datos de géneros.</div>
                 </div>
             </div>
-            <div class="card">
+
+            <div class="card" data-tour="9">
                 <div class="card-header">
                     <div class="card-title"><span class="icon">🎯</span> Forzar género</div>
                 </div>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-                    <select id="force-genre-select" style="padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;min-width:120px;">
+                    <select id="force-genre-select" style="padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;min-width:120px;min-height:38px;">
                         <option value="rock">🎸 Rock</option>
                         <option value="pop">🎤 Pop</option>
                         <option value="metal">🤘 Metal</option>
@@ -1827,40 +2576,112 @@
                     <button class="btn gold sm" onclick="forceGenre()">Aplicar género</button>
                 </div>
             </div>
+
+            <div class="card" data-tour="10">
+                <div class="card-header">
+                    <div class="card-title"><span class="icon">🛡️</span> Anti-mezcla</div>
+                    <button class="btn sm purple" id="btn-anti-mix-toggle" onclick="toggleAntiMix()">🔄 Activar</button>
+                </div>
+                <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Si un cliente agrega una canción de un género muy distinto al predominante en la cola, mostrará una advertencia.</p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                    <div class="status-indicator closed" id="anti-mix-status">
+                        <span class="dot"></span>
+                        <span id="anti-mix-status-text">Inactivo</span>
+                    </div>
+                    <span style="font-size:11px;color:var(--muted);">Tolerancia: <strong id="anti-mix-threshold-display" style="color:var(--gold);">2</strong></span>
+                </div>
+                <div>
+                    <label style="font-size:9px;color:var(--muted);letter-spacing:.05em;display:block;margin-bottom:4px;">Nivel de tolerancia (1 = muy estricto, 5 = muy flexible)</label>
+                    <div class="threshold-selector" id="threshold-selector">
+                        <button class="threshold-btn" data-value="1" onclick="setThreshold(1)">1</button>
+                        <button class="threshold-btn active" data-value="2" onclick="setThreshold(2)">2</button>
+                        <button class="threshold-btn" data-value="3" onclick="setThreshold(3)">3</button>
+                        <button class="threshold-btn" data-value="4" onclick="setThreshold(4)">4</button>
+                        <button class="threshold-btn" data-value="5" onclick="setThreshold(5)">5</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- ════════════════════════════════════════════ -->
-        <!-- PANEL 5: HISTORIALES                       -->
+        <!-- PANEL 5: AMBIENTE INTELIGENTE (IA)        -->
+        <!-- ════════════════════════════════════════════ -->
+        <div class="panel" id="panel-ambient-ia">
+            <div class="panel-title">🤖 Ambiente inteligente</div>
+
+            <div class="card" data-tour="11">
+                <div class="card-header">
+                    <div class="card-title"><span class="icon">🤖</span> Modo horario</div>
+                    <button class="btn sm purple" id="btn-ambient-schedule-toggle" onclick="toggleAmbientSchedule()">🔄 Activar</button>
+                </div>
+                <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Cuando la cola esté vacía, el sistema elegirá automáticamente el género según la hora del día.</p>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+                    <div class="status-indicator closed" id="ambient-schedule-status">
+                        <span class="dot"></span>
+                        <span id="ambient-schedule-status-text">Inactivo</span>
+                    </div>
+                    <span style="font-size:11px;color:var(--muted);">Franjas configuradas: <strong id="slot-count" style="color:var(--gold);">0</strong></span>
+                </div>
+            </div>
+
+            <div class="card" data-tour="12">
+                <div class="card-header">
+                    <div class="card-title"><span class="icon">📅</span> Configurar franjas horarias</div>
+                </div>
+                <div id="slots-list">
+                    <div class="pl-empty"><span class="icon">⏰</span>No hay franjas horarias configuradas.</div>
+                </div>
+
+                <div class="slot-input-row" style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
+                    <label style="font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;">Desde</label>
+                    <input type="number" id="slot-start-hour" min="0" max="23" value="19" style="width:44px;">h
+                    <input type="number" id="slot-start-min" min="0" max="59" value="0" style="width:44px;">m
+                    <label style="font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;">Hasta</label>
+                    <input type="number" id="slot-end-hour" min="0" max="23" value="21" style="width:44px;">h
+                    <input type="number" id="slot-end-min" min="0" max="59" value="0" style="width:44px;">m
+                    <select id="slot-genre-select" style="padding:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:12px;outline:none;min-width:100px;min-height:38px;">
+                        <option value="rock">🎸 Rock</option>
+                        <option value="pop">🎤 Pop</option>
+                        <option value="metal">🤘 Metal</option>
+                        <option value="jazz">🎷 Jazz</option>
+                        <option value="electronic">🪩 Electrónica</option>
+                        <option value="reggae">🌴 Reggae</option>
+                        <option value="hiphop">🎧 Hip-Hop</option>
+                        <option value="indie">🎸 Indie</option>
+                        <option value="classical">🎻 Clásica</option>
+                        <option value="latin">💃 Latina</option>
+                        <option value="ambient">🌙 Ambient</option>
+                        <option value="country">🤠 Country</option>
+                    </select>
+                    <button class="btn gold sm" onclick="addSlot()">➕ Agregar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════ -->
+        <!-- PANEL 6: HISTORIALES                       -->
         <!-- ════════════════════════════════════════════ -->
         <div class="panel" id="panel-history">
             <div class="panel-title">📜 Historiales</div>
-            <div class="sub-nav">
+            <div class="sub-nav" data-tour="13">
                 <button class="sub-nav-item active" data-subpanel="sub-night" onclick="switchSubPanel('sub-night')">🌙 Historial de la noche</button>
                 <button class="sub-nav-item" data-subpanel="sub-ambient" onclick="switchSubPanel('sub-ambient')">📻 Playlists de ambiente</button>
             </div>
 
-            <!-- SUBPANEL: HISTORIAL DE LA NOCHE -->
             <div class="sub-panel active" id="sub-night">
-                <div class="card">
+                <div class="card" data-tour="14">
                     <div class="card-header">
-                        <div class="card-title"><span class="icon">🌙</span> <span id="night-title">Cargando...</span></div>
-                        <button class="btn gold sm" onclick="exportM3U()">📥 Exportar .m3u</button>
+                        <div class="card-title"><span class="icon">🌙</span> Historial de la noche</div>
+                        <span style="font-size:10px;color:var(--muted);" id="night-count">0 noches</span>
                     </div>
-                    <div class="history-stats" id="night-stats">
-                        <div class="stat"><div class="stat-value" id="stat-songs">0</div><div class="stat-label">Canciones</div></div>
-                        <div class="stat"><div class="stat-value" id="stat-sessions">0</div><div class="stat-label">Sesiones</div></div>
-                        <div class="stat"><div class="stat-value" id="stat-peak">--:--</div><div class="stat-label">Hora pico</div></div>
-                        <div class="stat"><div class="stat-value" id="stat-topgenre">—</div><div class="stat-label">Género más pedido</div></div>
-                    </div>
-                    <div class="history-list" id="night-songs">
-                        <div class="pl-empty"><span class="icon">🎵</span>No hay canciones en el historial de esta noche.</div>
+                    <div id="night-history-list">
+                        <div class="pl-empty"><span class="icon">🌙</span>No hay noches registradas.</div>
                     </div>
                 </div>
             </div>
 
-            <!-- SUBPANEL: PLAYLISTS DE AMBIENTE -->
             <div class="sub-panel" id="sub-ambient" style="display:none;">
-                <div class="card">
+                <div class="card" data-tour="15">
                     <div class="card-header">
                         <div class="card-title"><span class="icon">📻</span> Playlists de ambiente</div>
                         <span style="font-size:10px;color:var(--muted);" id="ambient-count">0 playlists</span>
@@ -1873,18 +2694,18 @@
         </div>
 
         <!-- ════════════════════════════════════════════ -->
-        <!-- PANEL 6: CONFIGURACIÓN                      -->
+        <!-- PANEL 7: CONFIGURACIÓN                      -->
         <!-- ════════════════════════════════════════════ -->
         <div class="panel" id="panel-config">
             <div class="panel-title">⚙️ Configuración del sistema</div>
             <div class="card-grid">
-                <div class="card">
+                <div class="card" data-tour="16">
                     <div class="card-header"><div class="card-title"><span class="icon">🔗</span> URL Base para QR</div></div>
                     <input type="text" class="config-input" id="base-url" placeholder="https://tu-enlace.web.app">
                     <button class="btn gold sm" style="margin-top:4px;" onclick="saveBaseUrl()">Guardar URL</button>
                     <div class="hint">Usa la URL pública de tu sitio. Los QR se actualizarán automáticamente.</div>
                 </div>
-                <div class="card">
+                <div class="card" data-tour="17">
                     <div class="card-header"><div class="card-title"><span class="icon">📺</span> Modo visual (bar)</div></div>
                     <div class="btn-group">
                         <button class="btn sm active" id="mode-arte" onclick="setMode('arte')">🎨 Arte</button>
@@ -1892,7 +2713,7 @@
                     </div>
                     <div class="hint">Cómo se muestra la música en la pantalla del bar</div>
                 </div>
-                <div class="card">
+                <div class="card" data-tour="18">
                     <div class="card-header"><div class="card-title"><span class="icon">🔀</span> Playlist ambiente</div></div>
                     <div class="btn-group">
                         <button class="btn sm active" id="shuffle-off" onclick="setShuffle(false)">📋 Secuencial</button>
@@ -1900,13 +2721,13 @@
                     </div>
                     <div class="hint">Cómo se reproduce la playlist de ambiente</div>
                 </div>
-                <div class="card">
+                <div class="card" data-tour="19">
                     <div class="card-header"><div class="card-title"><span class="icon">📼</span> ID de playlist</div></div>
                     <input type="text" class="config-input" id="playlist-id" placeholder="PLxxxxxxxxxxxxxxx">
                     <button class="btn gold sm" style="margin-top:4px;" onclick="savePlaylist()">Guardar</button>
                     <div class="hint">ID de la playlist de YouTube de ambiente</div>
                 </div>
-                <div class="card">
+                <div class="card" data-tour="20">
                     <div class="card-header"><div class="card-title"><span class="icon">📊</span> Límite por mesa</div></div>
                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                         <input type="number" class="config-input small" id="limit-input" min="1" max="10" value="3">
@@ -1914,7 +2735,7 @@
                     </div>
                     <div class="hint">Máximo de canciones que puede pedir cada mesa</div>
                 </div>
-                <div class="card">
+                <div class="card" data-tour="21">
                     <div class="card-header"><div class="card-title"><span class="icon">📝</span> Subtítulos en YouTube</div></div>
                     <div class="btn-group">
                         <button class="btn sm active" id="cc-on" onclick="setCaptions(true)">✅ Activados</button>
@@ -1939,9 +2760,31 @@
         </div>
     </div>
 
+    <!-- ═══════ TOUR ─═══════ -->
+    <button class="tour-btn" id="tour-btn" onclick="startTour()">
+        <span class="tour-dot"></span>
+        🎓 Guía interactiva
+    </button>
+
+    <!-- ═══════ TOUR OVERLAY ─═══════ -->
+    <div class="tour-overlay" id="tour-overlay">
+        <div class="tour-highlight" id="tour-highlight"></div>
+        <div class="tour-bubble" id="tour-bubble">
+            <div class="tour-step" id="tour-step">Paso 1 de 21</div>
+            <div class="tour-title" id="tour-title">Bienvenido</div>
+            <div class="tour-desc" id="tour-desc">Este es el panel de administración de Hendrix. Te guiaremos por todas las funciones.</div>
+            <div class="tour-actions">
+                <div class="tour-progress" id="tour-progress"></div>
+                <button class="btn-tour" id="tour-prev" onclick="tourPrev()">Anterior</button>
+                <button class="btn-tour primary" id="tour-next" onclick="tourNext()">Siguiente</button>
+                <button class="btn-tour" id="tour-skip" onclick="endTour()">Saltar</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
-        import { getDatabase, ref, set, get, onValue, update, remove, push } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
+        import { getDatabase, ref, set, get, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBr4mh8aVY-SgdMKWZblKQfAA3Ky3Q2X7g",
@@ -1957,6 +2800,9 @@
         let currentShuffle = false;
         let currentVolume = 80;
         let genreModeActive = false;
+        let antiMixActive = false;
+        let antiMixThreshold = 2;
+        let ambientScheduleActive = false;
 
         // ─── ICONOS SVG ───
         const ICONS = {
@@ -2000,7 +2846,7 @@
             const platforms = [
                 { id: 'youtube', label: 'YouTube', url: `https://www.youtube.com/results?search_query=${query}`, icon: ICONS.youtube },
                 { id: 'spotify', label: 'Spotify', url: `https://open.spotify.com/search/${query}`, icon: ICONS.spotify },
-                { id: 'apple', label: 'Apple Music', url: `https://music.apple.com/us/search?l=es&term=${query}`, icon: ICONS.apple },                
+                { id: 'apple', label: 'Apple Music', url: `https://music.apple.com/us/search?l=es&term=${query}`, icon: ICONS.apple },
                 { id: 'deezer', label: 'Deezer', url: `https://www.deezer.com/search/${query}`, icon: ICONS.deezer }
             ];
 
@@ -2268,20 +3114,39 @@
                 const card = document.createElement('div');
                 card.className = 'mesa-card' + (isOccupied ? ' occupied' : '');
                 const mesaUrl = `${currentBaseUrl}/index.html?mesa=${m.id}&token=${m.token}`;
+
                 card.innerHTML = `
                     <div class="mesa-top">
                         <div class="mesa-num">${String(m.id).padStart(2, '0')}</div>
                         <div class="mesa-status ${isOccupied ? 'busy' : 'free'}">${isOccupied ? '● En uso' : '○ Libre'}</div>
                     </div>
-                    ${isOccupied ? `<div class="mesa-timer">⏱ Expira en <span class="time" id="cd-${m.id}">${fmt(left)}</span></div>` : `<div class="mesa-timer" style="color:var(--muted);">Disponible</div>`}
+                    ${isOccupied
+                        ? `<div class="mesa-timer">⏱ Expira en <span class="time" id="cd-${m.id}">${fmt(left)}</span></div>`
+                        : `<div class="mesa-timer" style="color:var(--muted);">Disponible</div>`
+                    }
+
+                    <div class="mesa-qr-preview" id="qr-wrap-${m.id}">
+                        <span class="mesa-qr-loading">Generando QR…</span>
+                    </div>
+
+                    <button class="mesa-verify-btn" onclick="window.open('${mesaUrl}', '_blank')">
+                        🔗 Verificar acceso como cliente
+                    </button>
+
                     <div class="mesa-actions">
-                        ${isOccupied ? `<button class="btn red sm" onclick="freeMesa(${m.id})">Liberar</button>` : `<button class="btn green sm" onclick="simAccess(${m.id})">Simular</button>`}
-                        <button class="btn gold sm" onclick="downloadQR(${m.id}, '${mesaUrl}')">📥 QR</button>
-                        <button class="btn sm" onclick="retokenMesa(${m.id})" id="btn-token-${m.id}">🔄</button>
-                        <button class="btn red sm" onclick="deleteMesa(${m.id})">🗑</button>
+                        ${isOccupied
+                            ? `<button class="btn red sm" onclick="freeMesa(${m.id})">Liberar</button>`
+                            : `<button class="btn green sm" onclick="simAccess(${m.id})">Simular</button>`
+                        }
+                        <button class="btn gold sm" onclick="downloadMesaQR(${m.id}, '${mesaUrl}')">📥 QR</button>
+                        <button class="btn sm" onclick="retokenMesa(${m.id})" id="btn-token-${m.id}" title="Generar nuevo token (invalida QR impreso)">🔄</button>
+                        <button class="btn red sm" onclick="deleteMesa(${m.id})" title="Eliminar mesa">🗑</button>
                     </div>
                 `;
                 grid.appendChild(card);
+
+                setTimeout(() => renderMesaQR(m.id, mesaUrl), 100 + m.id * 80);
+
                 if (isOccupied) {
                     clearInterval(cdIntervals[m.id]);
                     cdIntervals[m.id] = setInterval(() => {
@@ -2294,6 +3159,155 @@
                 }
             });
         }
+
+        function renderMesaQR(mesaId, url) {
+            const wrap = document.getElementById(`qr-wrap-${mesaId}`);
+            if (!wrap) return;
+
+            const canvas = document.createElement('canvas');
+            const size = 200;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const colorHex = (document.getElementById('qr-color-global')?.value || '#000000').replace('#', '');
+            const apiUrl =
+                `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(url)}&color=${colorHex}&bgcolor=FFFFFF&margin=10&ecc=H`;
+
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                ctx.clearRect(0, 0, size, size);
+                ctx.drawImage(img, 0, 0, size, size);
+                drawLogoOnCanvas(ctx, size);
+                wrap.innerHTML = '';
+                wrap.appendChild(canvas);
+            };
+            img.onerror = () => {
+                wrap.innerHTML = '<span class="mesa-qr-loading" style="color:var(--red)">Sin conexión</span>';
+            };
+            img.src = apiUrl;
+        }
+
+        function drawLogoOnCanvas(ctx, size) {
+            const logoSize = size * 0.22;
+            const cx = size / 2,
+                cy = size / 2;
+            const r = logoSize / 2;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+
+            if (window._customLogo) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.drawImage(window._customLogo, cx - r, cy - r, r * 2, r * 2);
+                ctx.restore();
+            } else {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#D4AF37';
+                ctx.fill();
+
+                ctx.fillStyle = '#080705';
+                ctx.font = `bold ${r * 1.1}px 'Bebas Neue', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('H', cx, cy + 2);
+            }
+        }
+
+        function regenerateAllQRs() {
+            get(ref(db, 'mesas')).then(snap => {
+                if (snap.exists()) renderMesas(snap.val());
+            });
+        }
+
+        window.handleLogoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) { showToast('❌ Solo se aceptan imágenes'); return; }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    window._customLogo = img;
+
+                    const area = document.getElementById('logo-upload-area');
+                    const badge = document.getElementById('logo-status-badge');
+                    area.classList.add('has-logo');
+                    area.innerHTML = `
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;">
+                            <img src="${e.target.result}" class="logo-preview-img" alt="Logo">
+                            <div>
+                                <div style="font-size:12px;color:var(--text);font-weight:500;">${file.name}</div>
+                                <div style="font-size:10px;color:var(--muted);margin-top:2px;">${Math.round(file.size/1024)} KB · Haz clic para cambiar</div>
+                            </div>
+                        </div>`;
+                    badge.textContent = 'Logo cargado ✓';
+                    badge.className = 'card-badge green';
+
+                    regenerateAllQRs();
+                    showToast('🖼 Logo aplicado a todos los QR');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearLogo = function() {
+            window._customLogo = null;
+            const area = document.getElementById('logo-upload-area');
+            const badge = document.getElementById('logo-status-badge');
+            area.classList.remove('has-logo');
+            area.innerHTML = `
+                <div id="logo-upload-content">
+                    <div class="upload-icon">🖼</div>
+                    <div class="upload-label">Haz clic para subir tu logo</div>
+                    <div class="upload-hint">PNG o JPG · Recomendado: 200×200px</div>
+                </div>`;
+            badge.textContent = 'Sin logo';
+            badge.className = 'card-badge';
+            document.getElementById('logo-file-input').value = '';
+            regenerateAllQRs();
+            showToast('🗑 Logo eliminado — QR con H por defecto');
+        };
+
+        window.downloadMesaQR = async function(mesaId, url) {
+            const size = 800;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const colorHex = (document.getElementById('qr-color-global')?.value || '#000000').replace('#', '');
+            const apiUrl =
+                `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(url)}&color=${colorHex}&bgcolor=FFFFFF&margin=20&ecc=H`;
+
+            showToast(`📥 Preparando QR Mesa ${mesaId}…`);
+
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0, size, size);
+                drawLogoOnCanvas(ctx, size);
+
+                const link = document.createElement('a');
+                link.download = `Hendrix_Mesa_${mesaId}_QR.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast(`📥 QR Mesa ${mesaId} descargado (${size}px)`);
+            };
+            img.onerror = () => {
+                window.open(apiUrl, '_blank');
+            };
+            img.src = apiUrl;
+        };
 
         window.addMesa = async () => {
             const snap = await get(ref(db, 'mesas'));
@@ -2367,26 +3381,6 @@
             }
         };
 
-        window.downloadQR = async (id, url) => {
-            const apiUrl =
-                `https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&data=${encodeURIComponent(url)}&margin=10`;
-            try {
-                const response = await fetch(apiUrl);
-                const blob = await response.blob();
-                const blobUrl = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = `Mesa_${id}_QR_Hendrix.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                window.URL.revokeObjectURL(blobUrl);
-                showToast(`📥 QR Mesa ${id} descargado`);
-            } catch (e) {
-                window.open(apiUrl, '_blank');
-            }
-        };
-
         // ─── MOTOR DE GÉNEROS ───
         onValue(ref(db, 'config/genreMode'), snap => {
             genreModeActive = snap.val() === true;
@@ -2413,6 +3407,169 @@
             showToast(genreModeActive ? '🧠 Modo inteligente desactivado' : '🧠 Modo inteligente activado');
         };
 
+        // ─── ANTI-MEZCLA ───
+        onValue(ref(db, 'config/antiMix'), snap => {
+            const data = snap.val();
+            if (data) {
+                antiMixActive = data.enabled === true;
+                antiMixThreshold = data.threshold || 2;
+                const status = document.getElementById('anti-mix-status');
+                const text = document.getElementById('anti-mix-status-text');
+                const btn = document.getElementById('btn-anti-mix-toggle');
+                document.getElementById('anti-mix-threshold-display').textContent = antiMixThreshold;
+                if (antiMixActive) {
+                    status.className = 'status-indicator open';
+                    text.textContent = 'Activo';
+                    btn.textContent = '⏹ Desactivar';
+                    btn.className = 'btn sm red';
+                } else {
+                    status.className = 'status-indicator closed';
+                    text.textContent = 'Inactivo';
+                    btn.textContent = '🔄 Activar';
+                    btn.className = 'btn sm purple';
+                }
+                document.querySelectorAll('.threshold-btn').forEach(b => {
+                    b.classList.toggle('active', parseInt(b.dataset.value) === antiMixThreshold);
+                });
+            }
+        });
+
+        window.toggleAntiMix = async () => {
+            const newState = !antiMixActive;
+            const snap = await get(ref(db, 'config/antiMix'));
+            const data = snap.exists() ? snap.val() : {};
+            await set(ref(db, 'config/antiMix'), { ...data, enabled: newState, threshold: antiMixThreshold });
+            showToast(newState ? '🛡️ Anti-mezcla activado' : '🛡️ Anti-mezcla desactivado');
+        };
+
+        window.setThreshold = async (val) => {
+            antiMixThreshold = val;
+            document.querySelectorAll('.threshold-btn').forEach(b => {
+                b.classList.toggle('active', parseInt(b.dataset.value) === val);
+            });
+            document.getElementById('anti-mix-threshold-display').textContent = val;
+            const snap = await get(ref(db, 'config/antiMix'));
+            const data = snap.exists() ? snap.val() : {};
+            await set(ref(db, 'config/antiMix'), { ...data, threshold: val });
+            showToast(`🎯 Tolerancia: ${val}`);
+        };
+
+        // ─── AMBIENTE INTELIGENTE ───
+        onValue(ref(db, 'config/ambientSchedule'), snap => {
+            const data = snap.val();
+            if (data) {
+                ambientScheduleActive = data.enabled === true;
+                const status = document.getElementById('ambient-schedule-status');
+                const text = document.getElementById('ambient-schedule-status-text');
+                const btn = document.getElementById('btn-ambient-schedule-toggle');
+                const sidebarBadge = document.getElementById('sidebar-ambient-ia-status');
+
+                if (ambientScheduleActive) {
+                    status.className = 'status-indicator open';
+                    text.textContent = 'Activo';
+                    btn.textContent = '⏹ Desactivar';
+                    btn.className = 'btn sm red';
+                    sidebarBadge.textContent = '⚡';
+                } else {
+                    status.className = 'status-indicator closed';
+                    text.textContent = 'Inactivo';
+                    btn.textContent = '🔄 Activar';
+                    btn.className = 'btn sm purple';
+                    sidebarBadge.textContent = '⏸';
+                }
+
+                renderSlots(data.slots || {});
+            }
+        });
+
+        window.toggleAmbientSchedule = async () => {
+            const newState = !ambientScheduleActive;
+            const snap = await get(ref(db, 'config/ambientSchedule'));
+            const data = snap.exists() ? snap.val() : { slots: {} };
+            await set(ref(db, 'config/ambientSchedule'), { ...data, enabled: newState });
+            showToast(newState ? '🤖 Ambiente inteligente activado' : '🤖 Ambiente inteligente desactivado');
+        };
+
+        function renderSlots(slots) {
+            const container = document.getElementById('slots-list');
+            const count = document.getElementById('slot-count');
+            const keys = Object.keys(slots);
+
+            if (!keys.length) {
+                container.innerHTML = `<div class="pl-empty"><span class="icon">⏰</span>No hay franjas horarias configuradas.</div>`;
+                count.textContent = '0';
+                return;
+            }
+
+            count.textContent = keys.length;
+
+            const genreEmojis = {
+                'rock': '🎸',
+                'pop': '🎤',
+                'metal': '🤘',
+                'jazz': '🎷',
+                'electronic': '🪩',
+                'reggae': '🌴',
+                'hiphop': '🎧',
+                'indie': '🎸',
+                'classical': '🎻',
+                'latin': '💃',
+                'ambient': '🌙',
+                'country': '🤠'
+            };
+
+            container.innerHTML = keys.map(key => {
+                const slot = slots[key];
+                const startStr =
+                    `${String(slot.startHour).padStart(2, '0')}:${String(slot.startMinute).padStart(2, '0')}`;
+                const endStr =
+                    `${String(slot.endHour).padStart(2, '0')}:${String(slot.endMinute).padStart(2, '0')}`;
+                const emoji = genreEmojis[slot.genre] || '🎵';
+                return `
+                    <div class="schedule-slot">
+                        <span class="slot-time">🕐 ${startStr} → ${endStr}</span>
+                        <span class="slot-genre">${emoji} ${slot.genre.charAt(0).toUpperCase() + slot.genre.slice(1)}</span>
+                        <div class="slot-actions">
+                            <button class="btn-sm" onclick="deleteSlot('${key}')">🗑</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.addSlot = async () => {
+            const startHour = parseInt(document.getElementById('slot-start-hour').value) || 0;
+            const startMin = parseInt(document.getElementById('slot-start-min').value) || 0;
+            const endHour = parseInt(document.getElementById('slot-end-hour').value) || 0;
+            const endMin = parseInt(document.getElementById('slot-end-min').value) || 0;
+            const genre = document.getElementById('slot-genre-select').value;
+
+            if (startHour > endHour || (startHour === endHour && startMin >= endMin)) {
+                showToast('❌ La hora de inicio debe ser anterior a la de fin');
+                return;
+            }
+
+            const snap = await get(ref(db, 'config/ambientSchedule'));
+            const data = snap.exists() ? snap.val() : { slots: {} };
+            const slots = data.slots || {};
+
+            const id = Date.now().toString(36) + Math.random().toString(36).substring(2, 5);
+            slots[id] = { startHour, startMinute: startMin, endHour, endMinute: endMin, genre };
+
+            await set(ref(db, 'config/ambientSchedule'), { ...data, slots });
+            showToast('✅ Franja horaria agregada');
+        };
+
+        window.deleteSlot = async (id) => {
+            const snap = await get(ref(db, 'config/ambientSchedule'));
+            const data = snap.exists() ? snap.val() : { slots: {} };
+            const slots = data.slots || {};
+            delete slots[id];
+            await set(ref(db, 'config/ambientSchedule'), { ...data, slots });
+            showToast('🗑 Franja horaria eliminada');
+        };
+
+        // ─── ESTADÍSTICAS DE GÉNEROS ───
         onValue(ref(db, 'config/genreHistory'), snap => {
             const data = snap.val();
             if (!data) {
@@ -2463,20 +3620,10 @@
         };
 
         // ─── HISTORIAL ───
-        function getPlatformUrl(platform, title, artist) {
-            const query = encodeURIComponent(`${artist || ''} ${title || ''}`.trim());
-            switch (platform) {
-                case 'youtube':
-                    return `https://www.youtube.com/results?search_query=${query}`;
-                case 'spotify':
-                    return `https://open.spotify.com/search/${query}`;
-                case 'apple':
-                return `https://music.apple.com/us/search?l=es&term=${query}`;
-                case 'deezer':
-                    return `https://www.deezer.com/search/${query}`;
-                default:
-                    return '#';
-            }
+        function formatDate(timestamp) {
+            if (!timestamp) return 'Fecha desconocida';
+            const d = new Date(timestamp);
+            return d.toLocaleDateString('es', { day: '2-digit', month: '2-digit', year: 'numeric' });
         }
 
         function formatTime(timestamp) {
@@ -2494,112 +3641,122 @@
             return source === 'cliente' ? 'cliente' : source === 'genre' ? 'genre' : source === 'ambiente' ? 'ambiente' : '';
         }
 
-        function renderNightSongs(songs) {
-            const container = document.getElementById('night-songs');
-            if (!songs || !Object.keys(songs).length) {
-                container.innerHTML =
-                    `<div class="pl-empty"><span class="icon">🎵</span>No hay canciones en el historial de esta noche.</div>`;
+        function escHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        // ─── HISTORIAL DE LA NOCHE ───
+        function renderNightHistory(nights) {
+            const container = document.getElementById('night-history-list');
+            const count = document.getElementById('night-count');
+
+            if (!nights || !Object.keys(nights).length) {
+                container.innerHTML = `<div class="pl-empty"><span class="icon">🌙</span>No hay noches registradas.</div>`;
+                count.textContent = '0 noches';
                 return;
             }
-            const items = Object.entries(songs).map(([k, v]) => ({ ...v, id: k })).sort((a, b) => a.playedAt - b.playedAt);
-            container.innerHTML = items.map(song => `
-                <div class="history-item">
-                    <img class="h-thumb" src="https://img.youtube.com/vi/${song.videoId}/default.jpg" loading="lazy">
-                    <div class="h-info">
-                        <div class="h-title">${escHtml(song.title)}</div>
-                        <div class="h-artist">${escHtml(song.artist)}</div>
+
+            const sorted = Object.entries(nights)
+                .sort((a, b) => {
+                    const aTime = a[1]?.startedAt || new Date(a[0]).getTime();
+                    const bTime = b[1]?.startedAt || new Date(b[0]).getTime();
+                    return bTime - aTime;
+                });
+
+            count.textContent = `${sorted.length} noches`;
+
+            container.innerHTML = sorted.map(([key, data]) => {
+                const isActive = data.endedAt === null || data.endedAt === undefined;
+                const songCount = data.totalSongs || (data.songs ? Object.keys(data.songs).length : 0);
+                const startTime = data.startedAt ? formatTime(data.startedAt) : '--:--';
+                const endTime = data.endedAt ? formatTime(data.endedAt) : 'Actual';
+                const dateLabel = formatDate(data.startedAt || key);
+
+                get(ref(db, `config/nightHistoryVisibility/${key}`)).then(snap => {
+                    const visible = snap.val() !== false;
+                    const badge = document.getElementById(`night-vis-badge-${key}`);
+                    if (badge) {
+                        badge.textContent = visible ? '👁 Visible' : '🚫 Oculto';
+                        badge.className = 'card-badge ' + (visible ? 'visible' : 'hidden');
+                    }
+                });
+
+                const songsHtml = data.songs ? Object.entries(data.songs)
+                    .sort((a, b) => a[1].playedAt - b[1].playedAt)
+                    .map(([songKey, song]) => `
+                        <div class="playlist-song" onclick="openPlayerModal('${escHtml(song.title)}', '${escHtml(song.artist)}')">
+                            <span class="pl-song-number">•</span>
+                            <span class="pl-song-title">${escHtml(song.title)}</span>
+                            ${song.artist ? `<span class="pl-song-artist">${escHtml(song.artist)}</span>` : ''}
+                            <span style="font-size:9px;color:var(--muted);margin-left:auto;">${formatTime(song.playedAt)}</span>
+                        </div>
+                    `).join('') : '';
+
+                return `
+                    <div class="night-card">
+                        <div class="night-header">
+                            <div>
+                                <span class="night-title">🌙 ${dateLabel}</span>
+                                <span class="night-meta"> • ${songCount} canciones</span>
+                                ${isActive ? '<span class="card-badge green" style="font-size:8px;">● Activa</span>' : '<span class="card-badge ended" style="font-size:8px;">Finalizada</span>'}
+                                <span class="card-badge" id="night-vis-badge-${key}" style="font-size:8px;">👁 Visible</span>
+                            </div>
+                            <div class="night-actions">
+                                <button class="btn-sm blue" onclick="toggleNightVisibility('${key}')">👁 Ocultar/Mostrar</button>
+                                <button class="btn-sm gold" onclick="toggleNightSongs('${key}')">📋 Ver canciones</button>
+                                <button class="btn-sm red" onclick="deleteNight('${key}')">🗑 Eliminar</button>
+                            </div>
+                        </div>
+                        <div class="night-meta" style="margin-top:4px;">
+                            🕐 ${startTime} → ${endTime}
+                            ${data.sessions ? ` • 🪑 ${data.sessions} sesiones` : ''}
+                            ${data.stats?.topGenres ? ` • 🎵 ${Object.keys(data.stats.topGenres)[0] || ''}` : ''}
+                        </div>
+                        <div class="night-songs" id="night-songs-${key}">
+                            ${songsHtml}
+                        </div>
                     </div>
-                    <div class="h-meta">
-                        <span class="h-source ${getSourceClass(song.source)}">${getSourceLabel(song.source)}</span>
-                        ${song.mesaId ? `<span style="font-size:8px;color:var(--muted);">Mesa ${song.mesaId}</span>` : ''}
-                    </div>
-                    <div class="h-actions">
-                        <button class="btn-platform" onclick="openPlayerModal('${escHtml(song.title)}', '${escHtml(song.artist)}')" title="Buscar en reproductores">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;">
-                                <circle cx="12" cy="12" r="10"/>
-                                <path d="M2 12h20"/>
-                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                            </svg>
-                        </button>
-                    </div>
-                    <div class="h-time">${formatTime(song.playedAt)}</div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
-        let currentNight = null;
-
-        function getTodayKey() {
-            const now = new Date();
-            return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2,
-                '0');
-        }
-
-        onValue(ref(db, 'config/currentNight'), snap => {
-            currentNight = snap.val() || getTodayKey();
-            document.getElementById('night-title').textContent = `Historial - ${currentNight}`;
-            get(ref(db, `config/nightHistory/${currentNight}`)).then(snap => {
-                const data = snap.val();
-                if (data) {
-                    document.getElementById('stat-songs').textContent = data.totalSongs || 0;
-                    document.getElementById('stat-sessions').textContent = data.sessions || 0;
-                    document.getElementById('stat-peak').textContent = data.stats?.peakHour ? `${data.stats.peakHour}:00` :
-                        '--:--';
-                    document.getElementById('stat-topgenre').textContent = data.stats?.topGenres ? Object.keys(data.stats
-                        .topGenres)[0] || '—' : '—';
-                    renderNightSongs(data.songs || {});
-                } else {
-                    document.getElementById('stat-songs').textContent = '0';
-                    document.getElementById('stat-sessions').textContent = '0';
-                    document.getElementById('stat-peak').textContent = '--:--';
-                    document.getElementById('stat-topgenre').textContent = '—';
-                    document.getElementById('night-songs').innerHTML =
-                        `<div class="pl-empty"><span class="icon">🎵</span>No hay historial para esta noche.</div>`;
-                }
-            });
-        });
-
-        // ─── EXPORTAR .M3U ───
-        window.exportM3U = async () => {
-            const snap = await get(ref(db, `config/nightHistory/${currentNight}`));
-            const data = snap.val();
-            if (!data || !data.songs) {
-                showToast('❌ No hay canciones para exportar');
-                return;
-            }
-            const songs = Object.values(data.songs).sort((a, b) => a.playedAt - b.playedAt);
-            let m3u = '#EXTM3U\n';
-            m3u += `#PLAYLIST: Hendrix - ${currentNight}\n\n`;
-            songs.forEach(song => {
-                const url = `https://www.youtube.com/watch?v=${song.videoId}`;
-                m3u += `#EXTINF:-1,${song.artist} - ${song.title}\n${url}\n`;
-            });
-            const blob = new Blob([m3u], { type: 'audio/x-mpegurl' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `hendrix_playlist_${currentNight}.m3u`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`📥 Playlist exportada: ${songs.length} canciones`);
+        window.toggleNightSongs = function(id) {
+            const container = document.getElementById(`night-songs-${id}`);
+            if (container) container.classList.toggle('open');
         };
 
+        window.toggleNightVisibility = async function(id) {
+            const snap = await get(ref(db, `config/nightHistoryVisibility/${id}`));
+            const current = snap.val() !== false;
+            await set(ref(db, `config/nightHistoryVisibility/${id}`), !current);
+            showToast(current ? '🚫 Noche oculta para clientes' : '👁 Noche visible para clientes');
+        };
+
+        window.deleteNight = async function(id) {
+            if (confirm(`¿Eliminar el historial de la noche ${id} por completo?`)) {
+                await remove(ref(db, `config/nightHistory/${id}`));
+                await remove(ref(db, `config/nightHistoryVisibility/${id}`));
+                showToast(`🗑 Noche ${id} eliminada`);
+            }
+        };
+
+        onValue(ref(db, 'config/nightHistory'), snap => {
+            const data = snap.val();
+            renderNightHistory(data);
+        });
+
         // ─── PLAYLISTS DE AMBIENTE ───
-        onValue(ref(db, 'config/ambientPlaylistHistory'), snap => {
+        function renderAmbientPlaylists(playlists) {
             const container = document.getElementById('ambient-playlists');
             const count = document.getElementById('ambient-count');
-            const data = snap.val();
 
-            if (!data) {
-                container.innerHTML =
-                    `<div class="pl-empty"><span class="icon">📻</span>No hay playlists de ambiente guardadas.</div>`;
+            if (!playlists || !Object.keys(playlists).length) {
+                container.innerHTML = `<div class="pl-empty"><span class="icon">📻</span>No hay playlists de ambiente guardadas.</div>`;
                 count.textContent = '0 playlists';
                 return;
             }
 
-            const items = Object.entries(data).map(([k, v]) => ({ ...v, id: k })).sort((a, b) => b.startedAt - a.startedAt);
+            const items = Object.entries(playlists).map(([key, data]) => ({ ...data, id: key }))
+                .sort((a, b) => b.startedAt - a.startedAt);
+
             count.textContent = `${items.length} playlists`;
 
             get(ref(db, 'config/ambientPlaylist')).then(activeSnap => {
@@ -2610,6 +3767,15 @@
                     const isActive = pl.playlistId === activeId && !pl.endedAt;
                     const songCount = pl.songCount || (pl.songs ? pl.songs.length : 0);
                     const songsDetails = pl.songsDetails || [];
+
+                    get(ref(db, `config/ambientPlaylistVisibility/${pl.id}`)).then(snap => {
+                        const visible = snap.val() !== false;
+                        const badge = document.getElementById(`pl-vis-badge-${pl.id}`);
+                        if (badge) {
+                            badge.textContent = visible ? '👁 Visible' : '🚫 Oculto';
+                            badge.className = 'card-badge ' + (visible ? 'visible' : 'hidden');
+                        }
+                    });
 
                     const songsHtml = songsDetails.map((song, idx) => `
                         <div class="playlist-song" onclick="openPlayerModal('${escHtml(song.title || song.videoId)}', '${escHtml(song.artist || '')}')">
@@ -2626,10 +3792,13 @@
                                     <span class="pl-title">📻 ${escHtml(pl.playlistTitle || 'Playlist sin nombre')}</span>
                                     <span class="pl-meta"> • ${songCount} canciones</span>
                                     ${isActive ? '<span class="card-badge active-playlist" style="font-size:8px;">● Activa</span>' : '<span class="card-badge ended" style="font-size:8px;">Anterior</span>'}
+                                    <span class="card-badge" id="pl-vis-badge-${pl.id}" style="font-size:8px;">👁 Visible</span>
                                 </div>
                                 <div class="pl-actions">
                                     <button class="btn-sm yt" onclick="window.open('https://www.youtube.com/playlist?list=${pl.playlistId}', '_blank')">▶ YouTube</button>
+                                    <button class="btn-sm blue" onclick="togglePlaylistVisibility('${pl.id}')">👁 Ocultar/Mostrar</button>
                                     <button class="btn-sm gold" onclick="togglePlaylistSongs('${pl.id}')">📋 Ver canciones</button>
+                                    <button class="btn-sm red" onclick="deleteAmbientPlaylist('${pl.id}')">🗑 Eliminar</button>
                                 </div>
                             </div>
                             <div class="pl-meta" style="margin-top:4px;">
@@ -2642,12 +3811,32 @@
                     `;
                 }).join('');
             });
-        });
+        }
 
         window.togglePlaylistSongs = function(id) {
             const container = document.getElementById(`pl-songs-${id}`);
             if (container) container.classList.toggle('open');
         };
+
+        window.togglePlaylistVisibility = async function(id) {
+            const snap = await get(ref(db, `config/ambientPlaylistVisibility/${id}`));
+            const current = snap.val() !== false;
+            await set(ref(db, `config/ambientPlaylistVisibility/${id}`), !current);
+            showToast(current ? '🚫 Playlist oculta para clientes' : '👁 Playlist visible para clientes');
+        };
+
+        window.deleteAmbientPlaylist = async function(id) {
+            if (confirm('¿Eliminar esta playlist de ambiente del historial?')) {
+                await remove(ref(db, `config/ambientPlaylistHistory/${id}`));
+                await remove(ref(db, `config/ambientPlaylistVisibility/${id}`));
+                showToast('🗑 Playlist eliminada');
+            }
+        };
+
+        onValue(ref(db, 'config/ambientPlaylistHistory'), snap => {
+            const data = snap.val();
+            renderAmbientPlaylists(data);
+        });
 
         // ─── CONFIGURACIÓN ───
         onValue(ref(db, 'config/baseUrl'), snap => {
@@ -2698,9 +3887,165 @@
             if (snap.exists()) document.getElementById('limit-input').value = snap.val();
         });
 
-        function escHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        // ─── TOUR ───
+        const tourSteps = [
+            { panel: 'panel-player', selector: '.card[data-tour="1"]', title: '🎵 Control del reproductor', desc: 'Desde aquí controlas toda la música del bar. Play, pausa, siguiente, anterior y volumen.' },
+            { panel: 'panel-player', selector: '.card[data-tour="2"]', title: '⏰ Control de horario', desc: 'Abre o cierra el sistema. Define el horario de funcionamiento para que los clientes puedan usar la rockola.' },
+            { panel: 'panel-player', selector: '.card[data-tour="3"]', title: '🔊 Fuentes externas', desc: 'Si usas Spotify u otro reproductor externo, activa esta opción para pausar el sistema automáticamente.' },
+            { panel: 'panel-queue', selector: '.card[data-tour="4"]', title: '📋 Cola global', desc: 'Todas las canciones que los clientes piden aparecen aquí. Puedes reordenarlas o saltarlas.' },
+            { panel: 'panel-tables', selector: '.card[data-tour="5"]', title: '🖼 Logo del QR', desc: 'Sube el logo de tu bar para que aparezca en el centro de todos los QR. Se regeneran automáticamente.' },
+            { panel: 'panel-tables', selector: '.card[data-tour="6"]', title: '🪑 Mesas activas', desc: 'Cada mesa tiene su propio QR único. Puedes gestionarlas, simular accesos y descargar los QR para imprimir.' },
+            { panel: 'panel-genre', selector: '.card[data-tour="7"]', title: '🧠 Modo inteligente', desc: 'Cuando la cola está vacía, el sistema elige canciones automáticamente según el género más popular de la noche.' },
+            { panel: 'panel-genre', selector: '.card[data-tour="8"]', title: '📊 Géneros de la noche', desc: 'Estadísticas en tiempo real de los géneros que se están reproduciendo. Ideal para saber qué le gusta a tus clientes.' },
+            { panel: 'panel-genre', selector: '.card[data-tour="9"]', title: '🎯 Forzar género', desc: 'Si quieres que el sistema solo reproduzca un género específico, actívalo aquí.' },
+            { panel: 'panel-genre', selector: '.card[data-tour="10"]', title: '🛡️ Anti-mezcla', desc: 'Evita que los clientes agreguen canciones de géneros muy distintos al ambiente actual.' },
+            { panel: 'panel-ambient-ia', selector: '.card[data-tour="11"]', title: '🤖 Modo horario', desc: 'Configura qué género suena a qué hora. Ej: Rock a las 20:00, Pop a las 22:00.' },
+            { panel: 'panel-ambient-ia', selector: '.card[data-tour="12"]', title: '📅 Configurar franjas', desc: 'Agrega franjas horarias con el género que prefieras. El sistema cambiará automáticamente.' },
+            { panel: 'panel-history', selector: '.sub-nav[data-tour="13"]', title: '📜 Historiales', desc: 'Accede al historial completo de la noche y a las playlists de ambiente que se han usado.' },
+            { panel: 'panel-history', selector: '.card[data-tour="14"]', title: '🌙 Historial de la noche', desc: 'Todas las canciones que han sonado durante la noche. Puedes ocultarlas o eliminarlas.' },
+            { panel: 'panel-history', selector: '.card[data-tour="15"]', title: '📻 Playlists de ambiente', desc: 'Historial de todas las playlists de ambiente que se han usado en el bar.' },
+            { panel: 'panel-config', selector: '.card[data-tour="16"]', title: '🔗 URL Base', desc: 'La URL pública donde está alojado el sistema. Los QR usarán esta dirección.' },
+            { panel: 'panel-config', selector: '.card[data-tour="17"]', title: '📺 Modo visual', desc: 'Elige cómo se muestra la música en la pantalla del bar: Arte (portada) o Video (videoclip).' },
+            { panel: 'panel-config', selector: '.card[data-tour="18"]', title: '🔀 Playlist ambiente', desc: 'Define si la playlist de ambiente se reproduce en orden o en modo aleatorio.' },
+            { panel: 'panel-config', selector: '.card[data-tour="19"]', title: '📼 ID de playlist', desc: 'Aquí configuras la playlist de ambiente de YouTube que sonará cuando no haya canciones de clientes.' },
+            { panel: 'panel-config', selector: '.card[data-tour="20"]', title: '📊 Límite por mesa', desc: 'Máximo de canciones que cada mesa puede pedir. Evita que un grupo acapare la cola.' },
+            { panel: 'panel-config', selector: '.card[data-tour="21"]', title: '📝 Subtítulos', desc: 'Activa o desactiva los subtítulos en YouTube. Se desactivan automáticamente en canciones con LYRICS.' }
+        ];
 
-        console.log('🎸 Hendrix Admin Panel v4.0 cargado');
+        let currentTourStep = 0;
+        let isTourActive = false;
+
+        window.startTour = function() {
+            if (localStorage.getItem('hendrix_tour_completed') === 'true') {
+                if (!confirm('Ya completaste el tour. ¿Quieres verlo de nuevo?')) return;
+            }
+
+            isTourActive = true;
+            currentTourStep = 0;
+            document.getElementById('tour-overlay').classList.add('active');
+            document.getElementById('tour-btn').style.opacity = '0.3';
+            // Scroll al inicio
+            document.querySelector('.main-content').scrollTop = 0;
+            showTourStep(currentTourStep);
+        };
+
+        function showTourStep(index) {
+            const step = tourSteps[index];
+            if (!step) return;
+
+            // Cambiar al panel correcto
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(step.panel).classList.add('active');
+            document.querySelector(`.nav-item[data-panel="${step.panel}"]`).classList.add('active');
+
+            // Scroll al elemento si es necesario en móvil
+            setTimeout(() => {
+                const element = document.querySelector(step.selector);
+                if (element) {
+                    const rect = element.getBoundingClientRect();
+                    const mainContent = document.querySelector('.main-content');
+                    const elementTop = rect.top + mainContent.scrollTop - 20;
+                    if (elementTop < mainContent.scrollTop || elementTop > mainContent.scrollTop + mainContent.clientHeight - 100) {
+                        mainContent.scrollTo({ top: elementTop - 60, behavior: 'smooth' });
+                    }
+                    // Esperar un poco más para que el scroll se complete
+                    setTimeout(() => {
+                        highlightElement(element, step, index);
+                    }, 400);
+                } else {
+                    // Si no se encuentra el elemento, usar el panel
+                    const panel = document.getElementById(step.panel);
+                    if (panel) {
+                        highlightElement(panel, step, index);
+                    }
+                }
+            }, 350);
+        }
+
+        function highlightElement(element, step, index) {
+            const rect = element.getBoundingClientRect();
+            const highlight = document.getElementById('tour-highlight');
+            const bubble = document.getElementById('tour-bubble');
+
+            // Calcular posición del highlight
+            const scrollX = window.scrollX || window.pageXOffset;
+            const scrollY = window.scrollY || window.pageYOffset;
+
+            const padding = 8;
+            highlight.style.left = (rect.left + scrollX - padding) + 'px';
+            highlight.style.top = (rect.top + scrollY - padding) + 'px';
+            highlight.style.width = (rect.width + padding * 2) + 'px';
+            highlight.style.height = (rect.height + padding * 2) + 'px';
+            highlight.style.display = 'block';
+
+            // Posicionar burbuja
+            const bubbleWidth = Math.min(340, window.innerWidth - 40);
+            let bubbleLeft = rect.left + rect.width / 2 - bubbleWidth / 2;
+            let bubbleTop = rect.bottom + 16;
+
+            // Si la burbuja se sale de la pantalla, poner arriba
+            if (bubbleTop + 200 > window.innerHeight) {
+                bubbleTop = rect.top - 200;
+            }
+
+            // Asegurar que no se salga horizontalmente
+            bubbleLeft = Math.max(12, Math.min(bubbleLeft, window.innerWidth - bubbleWidth - 12));
+
+            bubble.style.left = bubbleLeft + 'px';
+            bubble.style.top = bubbleTop + 'px';
+            bubble.style.width = bubbleWidth + 'px';
+            bubble.style.transform = 'none';
+
+            // Actualizar contenido
+            document.getElementById('tour-step').textContent = `Paso ${index + 1} de ${tourSteps.length}`;
+            document.getElementById('tour-title').textContent = step.title;
+            document.getElementById('tour-desc').textContent = step.desc;
+
+            // Actualizar progreso
+            const progress = document.getElementById('tour-progress');
+            progress.innerHTML = tourSteps.map((_, i) =>
+                `<span class="dot ${i <= index ? 'active' : ''}"></span>`
+            ).join('');
+
+            // Botones
+            document.getElementById('tour-prev').style.display = index > 0 ? 'inline-block' : 'none';
+            document.getElementById('tour-next').textContent = index < tourSteps.length - 1 ? 'Siguiente' : 'Finalizar';
+        }
+
+        window.tourNext = function() {
+            if (currentTourStep < tourSteps.length - 1) {
+                currentTourStep++;
+                showTourStep(currentTourStep);
+            } else {
+                endTour();
+            }
+        };
+
+        window.tourPrev = function() {
+            if (currentTourStep > 0) {
+                currentTourStep--;
+                showTourStep(currentTourStep);
+            }
+        };
+
+        window.endTour = function() {
+            isTourActive = false;
+            document.getElementById('tour-overlay').classList.remove('active');
+            document.getElementById('tour-highlight').style.display = 'none';
+            document.getElementById('tour-btn').style.opacity = '1';
+            localStorage.setItem('hendrix_tour_completed', 'true');
+            showToast('🎓 Tour finalizado. Puedes volver a iniciarlo cuando quieras.');
+        };
+
+        // Cerrar tour con ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isTourActive) {
+                endTour();
+            }
+        });
+
+        console.log('🎸 Hendrix Admin Panel v7.0 cargado');
     </script>
 
 </body>
